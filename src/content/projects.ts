@@ -1,0 +1,133 @@
+import type { Project } from "./types";
+
+// PLACEHOLDER PROJECTS: these are Sandeep's edits, trimmed to about 14 seconds.
+// Replace them with your own. To add one:
+//   1. npm run add-video -- "path/to/video.mp4" my-slug
+//   2. copy a block below and change it
+// The order here is the order on the site and in the 3D wall.
+
+const vertical = 9 / 16;
+const wide = 16 / 9;
+
+export const projects: Project[] = [
+  {
+    slug: "cultural-fest",
+    title: "Unity in Diversity",
+    category: "Event films",
+    client: "Campus cultural fest",
+    year: 2026,
+    description: "Fest film moving state by state through folk dances and costumes, ending on the main stage.",
+    aspect: wide,
+    duration: "0:14",
+  },
+  {
+    slug: "car-drift",
+    title: "Drift Show",
+    category: "Event films",
+    client: "Campus auto show",
+    year: 2026,
+    description: "Ten-second hit, cut on every slide and burst of tyre smoke.",
+    aspect: vertical,
+    duration: "0:09",
+  },
+  {
+    slug: "myntra-spec",
+    title: "Glamfest Tour",
+    category: "Spec ads",
+    client: "Unofficial Myntra spec",
+    year: 2026,
+    description: "Cut-out models, an app shopping flow on the kicks and a city list. Made as a spec piece, not commissioned.",
+    aspect: vertical,
+    duration: "0:14",
+  },
+  {
+    slug: "saas-intro",
+    title: "SaaS Intro",
+    category: "Motion design",
+    client: "Personal project",
+    year: 2026,
+    description: "Kinetic type, glass panels and quick camera moves, built as an After Effects script.",
+    aspect: wide,
+    duration: "0:14",
+  },
+  {
+    slug: "fashion-walk",
+    title: "Fashion Walk",
+    category: "Event films",
+    client: "Campus runway show",
+    year: 2026,
+    description: "Runway reel cut walk by walk to the beat, under stage lights and LED backdrops.",
+    aspect: vertical,
+    duration: "0:14",
+  },
+  {
+    slug: "studio-reel",
+    title: "Tracked Text Promo",
+    category: "Reels",
+    client: "S7 Productions",
+    year: 2026,
+    description: "Studio promo with text tracked onto floors and walls, and people matted in front of the type.",
+    aspect: vertical,
+    duration: "0:14",
+  },
+  {
+    slug: "concert-aftermovie",
+    title: "Concert Aftermovie",
+    category: "Event films",
+    client: "Campus concert",
+    year: 2026,
+    description: "Arrival to encore: stage lights, crowd reactions and black-and-white cutaways timed to the set.",
+    aspect: wide,
+    duration: "0:14",
+  },
+  {
+    slug: "spotify-spec",
+    title: "AI Playlist",
+    category: "Spec ads",
+    client: "Unofficial Spotify spec",
+    year: 2026,
+    description: "A prompt-to-playlist story with track rows landing on the kicks. Made as a spec piece, not commissioned.",
+    aspect: vertical,
+    duration: "0:14",
+  },
+  {
+    slug: "superbike-stunts",
+    title: "Superbike Stunts",
+    category: "Event films",
+    client: "Campus stunt show",
+    year: 2026,
+    description: "Live band, riders and burnouts, with slow-motion beats in the smoke.",
+    aspect: vertical,
+    duration: "0:13",
+  },
+  {
+    slug: "challenge-saas",
+    title: "The $1,000 Challenge",
+    category: "Motion design",
+    client: "Personal project",
+    year: 2026,
+    description: "A personal intro staged as a product launch: profile card, editor timeline and dashboard.",
+    aspect: 1,
+    duration: "0:14",
+  },
+  {
+    slug: "claude-promo",
+    title: "Product Promo",
+    category: "Motion design",
+    client: "Practice piece",
+    year: 2026,
+    description: "Widescreen product promo with UI cards, bold type and motion timed to the beat.",
+    aspect: wide,
+    duration: "0:14",
+  },
+  {
+    slug: "surviving-ai",
+    title: "Surviving AI",
+    category: "Reels",
+    client: "Creator reel",
+    year: 2026,
+    description: "Kinetic captions and cut-in graphics on a talking-head edit.",
+    aspect: vertical,
+    duration: "0:14",
+  },
+];

@@ -1,0 +1,150 @@
+import type { Site } from "./types";
+
+// PLACEHOLDER CONTENT: these are Sandeep Mamidala's details.
+// Replace everything in this file with your own before you go live.
+
+export const site: Site = {
+  name: "Sandeep Mamidala",
+  role: "Video editor and motion designer",
+  url: "https://example.com",
+  description:
+    "Video editor and motion designer. Performance reels, event films, spec ads and SaaS promos for brands and creators.",
+  ogImage: "/media/og.jpg",
+
+  sections: ["hero", "work", "compare", "services", "process", "about", "packages", "contact"],
+  contactLabel: "Start a project",
+
+  hero: {
+    headline: "Cuts that keep people watching.",
+    intro: "Performance reels, event films and product promos, edited for brands and creators.",
+    showreel: {
+      title: "Showreel 2026",
+      video: "/media/showreel.mp4",
+      poster: "/media/showreel.webp",
+      label: "Play showreel",
+    },
+    workLabel: "See the work",
+  },
+
+  work: {
+    title: "Selected work",
+    intro: "Open any clip to watch it with sound.",
+    allLabel: "Everything",
+  },
+
+  compare: {
+    title: "Same shot, before and after",
+    intro: "Drag across the frame. Colour grade, grain, a dispersion effect and type, all added in the edit.",
+    before: {
+      src: "/media/compare/before.jpg",
+      alt: "Unedited photo of a person walking up a grassy hill under a large cloud",
+      label: "Raw",
+    },
+    after: {
+      src: "/media/compare/after.jpg",
+      alt: "The same photo with a teal grade, film grain, a dispersion effect and a handwritten quote",
+      label: "Edited",
+    },
+  },
+
+  services: {
+    title: "What I can take on",
+    items: [
+      {
+        name: "Reels and shorts",
+        text: "Vertical edits for Instagram, TikTok and YouTube Shorts, built around the first two seconds.",
+        includes: ["Hook and pacing", "Animated captions", "Sound design", "Speed ramps and match cuts"],
+      },
+      {
+        name: "Event films",
+        text: "Aftermovies and recaps cut to the music, from fests and concerts to brand nights.",
+        includes: ["Story from raw rushes", "Beat-matched editing", "Colour grade", "Vertical cutdowns"],
+      },
+      {
+        name: "Product and SaaS videos",
+        text: "Motion design that shows what the software does without a screen recording.",
+        includes: ["UI animation", "Feature callouts", "Kinetic type", "Voice-over sync"],
+      },
+      {
+        name: "Long-form and podcasts",
+        text: "Interviews, YouTube videos and podcasts, plus the short clips that promote them.",
+        includes: ["Structure and trims", "B-roll", "Audio clean-up", "Clip packages"],
+      },
+      {
+        name: "Motion graphics",
+        text: "Titles, transitions, tracked text and logo reveals made in After Effects.",
+        includes: ["3D camera tracking", "Logo reveals", "Title packs", "Lower thirds"],
+      },
+    ],
+  },
+
+  process: {
+    title: "How a project runs",
+    intro: "Four stages on one timeline. You see the video after the second one.",
+    steps: [
+      { name: "Brief", text: "You send footage, references and the goal. I come back with questions and a plan." },
+      { name: "First cut", text: "Story, pacing and music. Usually with you within 24 to 48 hours." },
+      { name: "Polish", text: "Your notes go in, then motion graphics, colour and sound design." },
+      { name: "Delivery", text: "Masters in every size you need, up to 4K, ready to publish." },
+    ],
+  },
+
+  about: {
+    title: "I turn raw footage into stories people finish.",
+    paragraphs: [
+      "I am a freelance video editor and motion designer from Telangana, India, working remotely with clients everywhere.",
+      "Most weeks I am cutting reels for brands, event films from campus shows, and product promos built in After Effects and Remotion.",
+    ],
+    portrait: { src: "/media/portrait.jpg", alt: "Portrait of the editor in a bucket hat and sunglasses, sitting beside a camera" },
+    facts: [
+      { value: "45+", label: "reels delivered for one study-abroad brand" },
+      { value: "24-48h", label: "to a first cut" },
+      { value: "4K", label: "master delivery" },
+    ],
+    tools: [
+      { name: "Premiere Pro", logo: "/media/tools/premiere-pro.svg" },
+      { name: "After Effects", logo: "/media/tools/after-effects.svg" },
+      { name: "DaVinci Resolve", logo: "/media/tools/davinci-resolve.svg" },
+      { name: "Photoshop", logo: "/media/tools/photoshop.svg" },
+      { name: "CapCut", logo: "/media/tools/capcut.png" },
+    ],
+  },
+
+  packages: {
+    title: "Ways to work together",
+    intro: "Pick the closest fit. The final quote depends on footage and length.",
+    items: [
+      {
+        name: "Reels pack",
+        text: "A steady batch of vertical edits in one consistent style.",
+        includes: ["4 to 8 reels or shorts", "Captions and hooks", "Custom sound design", "48 hours per edit"],
+        featured: true,
+      },
+      {
+        name: "Product video",
+        text: "One polished film that explains your product.",
+        includes: ["60 to 90 second master", "UI animation", "Voice sync and mix"],
+      },
+      {
+        name: "Monthly retainer",
+        text: "Reserved editing time every month.",
+        includes: ["Agreed monthly volume", "Priority turnaround", "Short and long form"],
+      },
+    ],
+  },
+
+  contact: {
+    title: "Your video goes here.",
+    intro: "Tell me what you are making. I reply with questions, a timeline and a quote.",
+    email: "mamidalasandeep5@gmail.com",
+    phone: "+91 94937 63769",
+    whatsapp: "919493763769",
+    projectTypes: ["Reels and shorts", "Event film", "Product or SaaS video", "Long-form or podcast", "Monthly retainer"],
+    budgets: ["Under $300", "$300 to $750", "$750 to $1,500", "Over $1,500", "Not sure yet"],
+    socials: [
+      { label: "Instagram", href: "https://www.instagram.com/s7films_/" },
+      { label: "LinkedIn", href: "https://linkedin.com/in/sandeepmamidala" },
+      { label: "GitHub", href: "https://github.com/saxdy7" },
+    ],
+  },
+};
