@@ -9,8 +9,12 @@ export function Stage() {
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || !scene.enabled) return;
     const root = document.documentElement;
+    if (!canvas || !scene.enabled) {
+      root.dataset.scene = "off";
+      window.dispatchEvent(new Event("scene:ready"));
+      return;
+    }
     const family = getComputedStyle(document.body).fontFamily;
     let stop: (() => void) | undefined;
     let cancelled = false;
@@ -18,7 +22,7 @@ export function Stage() {
 
     // The headline is drawn into the scene, so its font has to be there first.
     const font = Promise.race([
-      document.fonts.load(`600 100px ${family}`, site.hero.headline),
+      document.fonts.load(`600 100px ${family}`, site.hero.line),
       new Promise((resolve) => setTimeout(resolve, 2500)),
     ]).catch(() => {});
 
@@ -30,12 +34,14 @@ export function Stage() {
           reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           onReady: () => {
             root.dataset.scene = "ready";
+            window.dispatchEvent(new Event("scene:ready"));
           },
         });
       })
       .catch((error) => {
         // No WebGL: every section shows its posters instead.
-        delete root.dataset.scene;
+        root.dataset.scene = "off";
+        window.dispatchEvent(new Event("scene:ready"));
         console.warn("3D scene unavailable:", error);
       });
 

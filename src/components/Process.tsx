@@ -22,7 +22,7 @@ export function Process() {
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[34%] bg-linear-to-b from-bg/90 via-bg/60 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-linear-to-t from-bg via-bg/85 via-60% to-transparent md:h-[42%]" />
         <div className="wrap relative">
-          <h2 className="title">{title}</h2>
+          <h2 className="title scrub w-fit">{title}</h2>
           <p className="lead mt-3 text-text/85">{intro}</p>
         </div>
         <ol className="wrap relative grid grid-cols-2 gap-x-5 gap-y-5 md:grid-cols-4 md:gap-x-8">

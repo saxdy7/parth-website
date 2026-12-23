@@ -8,10 +8,12 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-paper: var(--paper);
   --color-line: color-mix(in oklab, var(--text) 16%, transparent);
   --font-sans: var(--font-mona), system-ui, sans-serif;
   --radius-card: var(--radius);
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-curtain: cubic-bezier(0.7, 0.02, 0.08, 1);
 }
 
 @layer base {
@@ -76,7 +78,7 @@
     gap: 0.6rem;
     min-height: 3rem;
     padding-inline: 1.5rem;
-    border-radius: 999px;
+    border-radius: var(--radius);
     font-weight: 600;
     white-space: nowrap;
     transition: transform 0.25s var(--ease-out-soft), background-color 0.25s, border-color 0.25s, color 0.25s;
@@ -99,6 +101,282 @@
   .button-line:hover {
     border-color: var(--text);
   }
+  .button-ink {
+    background: var(--bg);
+    color: var(--text);
+  }
+  .button-ink:hover {
+    background: color-mix(in oklab, var(--bg) 84%, white);
+  }
+
+  /* Letters that roll: see Roll.tsx */
+  .roll {
+    display: inline-flex;
+    overflow: clip;
+    overflow-clip-margin: 0.04em;
+    line-height: inherit;
+  }
+  .roll > span {
+    position: relative;
+    display: block;
+    transition: transform 0.55s var(--ease-curtain) calc(var(--i) * 16ms);
+  }
+  .roll > span::after {
+    content: attr(data-letter);
+    position: absolute;
+    inset: 100% auto auto 0;
+  }
+  :is(.menu, .foot) .roll > span::after {
+    color: var(--roll, var(--accent));
+  }
+  .foot {
+    --roll: var(--on-accent);
+  }
+  .rolls:focus-visible .roll > span {
+    transform: translateY(-100%);
+  }
+  @media (hover: hover) {
+    .rolls:hover .roll > span {
+      transform: translateY(-100%);
+    }
+  }
+
+  /* The bar at the top */
+  .bar {
+    pointer-events: none;
+    color: var(--text);
+    transition: color 0.5s;
+  }
+  /* Keeps the name readable when pictures pass under it. */
+  .bar::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -2.5rem;
+    z-index: -1;
+    background: linear-gradient(color-mix(in oklab, var(--bg) 94%, transparent) 35%, transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .bar[data-over="dark"]::before {
+    opacity: 1;
+  }
+  .bar a,
+  .bar button {
+    pointer-events: auto;
+  }
+  .bar[data-over="light"] {
+    color: var(--bg);
+    transition-delay: 0.1s;
+  }
+  /* While the curtain is still up, the letters stay light. */
+  .bar[data-leaving] {
+    transition-delay: 0.75s;
+  }
+  .bar-name,
+  .bar-button {
+    transition: transform 0.6s var(--ease-curtain), background-color 0.4s, border-color 0.4s;
+  }
+  .bar-name {
+    transform-origin: 0 50%;
+  }
+  .bar[data-small] .bar-name {
+    transform: scale(0.88);
+  }
+  .burger {
+    position: relative;
+    width: 3rem;
+    height: 3rem;
+    overflow: clip;
+    border: 1.5px solid currentColor;
+    border-radius: var(--radius);
+  }
+  .bar[data-over="dark"] .burger {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  /* The accent colour pours in from the top. */
+  .burger::before {
+    content: "";
+    position: absolute;
+    inset: -1.5px;
+    background: var(--accent);
+    clip-path: ellipse(120% 0% at 50% 0%);
+    transition: clip-path 0.5s var(--ease-curtain);
+  }
+  .burger[aria-expanded="true"]::before {
+    clip-path: ellipse(120% 130% at 50% 0%);
+  }
+  .burger[aria-expanded="true"] {
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+  .burger span {
+    position: absolute;
+    left: calc(50% - 0.5rem);
+    top: calc(50% - 1px);
+    width: 1rem;
+    height: 2px;
+    background: currentColor;
+    transition: transform 0.65s cubic-bezier(0.6, -0.35, 0.2, 1.3);
+  }
+  .burger span:first-of-type {
+    transform: translate(0.25rem, -0.22rem);
+  }
+  .burger span:last-of-type {
+    transform: translate(-0.25rem, 0.22rem);
+  }
+  @media (hover: hover) {
+    .burger:hover {
+      color: var(--on-accent);
+    }
+    .bar[data-over="dark"] .burger:hover {
+      color: var(--on-accent);
+    }
+    .burger:hover::before {
+      clip-path: ellipse(120% 130% at 50% 0%);
+    }
+    .burger:hover span:first-of-type {
+      transform: translate(-0.25rem, -0.22rem);
+    }
+    .burger:hover span:last-of-type {
+      transform: translate(0.25rem, 0.22rem);
+    }
+  }
+  .burger[aria-expanded="true"] span:first-of-type {
+    transform: rotate(225deg) scaleX(1.15);
+  }
+  .burger[aria-expanded="true"] span:last-of-type {
+    transform: rotate(-225deg) scaleX(1.15);
+  }
+
+  /* The menu: a curtain with a curved hem. Everything in it leaves before the curtain does. */
+  .menu {
+    visibility: hidden;
+    clip-path: ellipse(120% 0% at 50% 0%);
+    transition: clip-path 0.75s var(--ease-curtain) 0.42s, visibility 0s 1.2s;
+  }
+  .menu[data-open] {
+    visibility: visible;
+    clip-path: ellipse(120% 130% at 50% 0%);
+    transition: clip-path 0.85s var(--ease-curtain), visibility 0s;
+  }
+  .menu-film {
+    clip-path: ellipse(120% 0% at 50% 0%);
+    transition: clip-path 0.55s var(--ease-curtain) calc((5 - var(--i)) * 40ms);
+  }
+  .menu[data-open] .menu-film {
+    clip-path: ellipse(120% 130% at 50% 0%);
+    transition: clip-path 0.8s var(--ease-curtain) calc(180ms + var(--i) * 75ms);
+  }
+  .menu-film > :is(img, video) {
+    filter: grayscale(1) contrast(0.8) brightness(0.62);
+    transition: filter 0.5s, transform 0.9s var(--ease-out-soft), opacity 0.4s;
+  }
+  .menu-film > video {
+    opacity: 0;
+  }
+  .menu-film[data-active] > :is(img, video) {
+    filter: none;
+    transform: scale(1.05);
+  }
+  .menu-film[data-active] > video {
+    opacity: 1;
+  }
+  .menu-link {
+    clip-path: inset(0 -1em 100% -1em);
+    transform: translateY(0.4em);
+    transition: clip-path 0.4s var(--ease-curtain), transform 0.4s var(--ease-curtain);
+    transition-delay: calc((5 - var(--i)) * 35ms);
+  }
+  .menu[data-open] .menu-link {
+    clip-path: inset(0 -1em -0.1em -1em);
+    transform: none;
+    transition: clip-path 0.65s var(--ease-curtain), transform 0.8s cubic-bezier(0.3, 1.5, 0.5, 1);
+    transition-delay: calc(360ms + var(--i) * 65ms);
+  }
+  .menu-small {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.35s var(--ease-curtain);
+  }
+  .menu[data-open] .menu-small {
+    clip-path: inset(0);
+    transition: clip-path 0.7s var(--ease-curtain) calc(760ms + var(--i) * 80ms);
+  }
+
+  /* The loading screen */
+  .loader text {
+    font-family: var(--font-sans);
+    font-size: clamp(9rem, 24vw, 21rem);
+    font-weight: 700;
+    font-stretch: 125%;
+  }
+  .loader-hole {
+    display: none;
+  }
+  .loader-lines {
+    fill: transparent;
+    stroke: var(--on-accent);
+    stroke-width: 2.5px;
+    stroke-dasharray: 2600;
+    animation: draw 1.7s cubic-bezier(0.5, 0, 0.2, 1) infinite alternate both;
+  }
+  .loader[data-state="opening"] {
+    pointer-events: none;
+  }
+  .loader[data-state="opening"] .loader-hole {
+    display: block;
+  }
+  .loader[data-state="opening"] .loader-lines {
+    display: none;
+  }
+  /* If the script never runs, the page still opens. */
+  .loader[data-state="drawing"] {
+    animation: vanish 0.4s 9s forwards;
+  }
+
+  /* Cards that play: the film rises over the still. */
+  .card {
+    transition: opacity 0.35s;
+  }
+  .card[data-off] {
+    opacity: 0.22;
+  }
+  .card-film {
+    clip-path: ellipse(130% 0% at 50% 100%);
+    transition: clip-path 0.6s var(--ease-curtain);
+  }
+  .card:focus-visible .card-film {
+    clip-path: ellipse(130% 140% at 50% 100%);
+  }
+  .card:hover {
+    z-index: 1;
+  }
+  .reel {
+    transition: transform 0.5s var(--ease-out-soft);
+  }
+  .reel > video {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  @media (hover: hover) {
+    .card:hover .card-film {
+      clip-path: ellipse(130% 140% at 50% 100%);
+    }
+    .reel:hover {
+      transform: translateY(-5%) scale(1.04);
+    }
+    .reel:hover > video {
+      opacity: 1;
+    }
+  }
+
+  .foot {
+    clip-path: ellipse(120% 100% at 50% 100%);
+  }
+  .foot-person {
+    filter: saturate(1.15) contrast(1.12);
+  }
   .field {
     width: 100%;
     min-height: 3rem;
@@ -118,41 +396,25 @@
   /* The hall. data-scene is set by Stage.tsx: "loading", then "ready"; it is missing without WebGL. */
   .stage {
     opacity: 0;
-    transition: opacity 0.9s;
   }
   html[data-scene="ready"] .stage {
     opacity: 1;
   }
-  .scene-fallback {
-    animation: appear 0.6s 1.8s both;
-  }
-  html[data-scene] .scene-fallback {
+  html:is([data-scene="loading"], [data-scene="ready"]) .scene-fallback {
     display: none;
   }
-  @media (width >= 768px) and (min-aspect-ratio: 85/100) {
-    .hero-title {
-      transition: opacity 0.5s;
-    }
-    html[data-scene="ready"] .hero-title {
-      animation: none;
-      opacity: 0;
-    }
+  html[data-scene="off"] .hero {
+    height: 100dvh;
+  }
+  html[data-scene="off"] .hero-light {
+    height: 100%;
+  }
+  .hero-line {
+    opacity: 0;
   }
   @media (width >= 1024px) {
     html[data-scene="ready"] .slate-title {
       opacity: 0;
-    }
-  }
-
-  .film-list li {
-    transition: opacity 0.35s;
-  }
-  .film-list li[data-off] {
-    opacity: 0.22;
-  }
-  @media (hover: hover) {
-    .film-list:has(a:hover) li:not(:hover) {
-      opacity: 0.3;
     }
   }
 
@@ -204,6 +466,9 @@
     animation: rise 0.9s var(--ease-out-soft) both;
     animation-delay: calc(var(--i, 0) * 90ms + 150ms);
   }
+  body:has(.loader[data-state="drawing"]) .rise {
+    animation-play-state: paused;
+  }
   @supports (animation-timeline: view()) {
     .reveal {
       animation: rise linear both;
@@ -217,7 +482,30 @@
     .hero-copy {
       animation: leave linear both;
       animation-timeline: --hero;
-      animation-range: contain 4% contain 42%;
+      animation-range: contain 0% contain 9%;
+    }
+    .hero-line {
+      animation: line linear both;
+      animation-timeline: --hero;
+      animation-range: contain 28% contain 74%;
+    }
+    /* A playhead passes and leaves the words behind. */
+    .scrub {
+      position: relative;
+      animation: scrub linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 34%;
+    }
+    .scrub::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      left: 0;
+      width: 0.09em;
+      background: var(--accent);
+      animation: playhead linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 34%;
     }
     /* The comparison opens up to the full window. */
     .opens {
@@ -237,9 +525,42 @@
     }
   }
 }
-@keyframes appear {
+@keyframes scrub {
   from {
+    clip-path: inset(-0.1em 100% -0.2em 0);
+  }
+  to {
+    clip-path: inset(-0.1em -0.1em -0.2em 0);
+  }
+}
+@keyframes playhead {
+  98% {
+    opacity: 1;
+  }
+  to {
+    left: 100%;
     opacity: 0;
+  }
+}
+@keyframes line {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  75% {
+    opacity: 1;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 2600;
+  }
+}
+@keyframes vanish {
+  to {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 @keyframes leave {

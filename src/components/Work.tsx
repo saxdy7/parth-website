@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { categories, projects, scene, site, type ProjectWithMedia } from "@/content";
 import { showFilm } from "@/scene/cue";
+import { Card } from "./Card";
 import { usePlayer } from "./Player";
 
 const featured = projects.slice(0, scene.featured);
@@ -73,60 +74,39 @@ function Feature({ project, right }: { project: ProjectWithMedia; right: boolean
   );
 }
 
-/** Every film as one running text. Pointing at a title puts it on the wall behind. */
+/** Every film as a leaning card. Pointing at one also puts it on the wall behind. */
 function FilmList() {
-  const { openProject } = usePlayer();
   const [filter, setFilter] = useState<string | null>(null);
   const filters = [{ name: null, label: site.work.allLabel }, ...categories.map((name) => ({ name, label: name }))];
 
   return (
-    <div data-shot="index" className="relative flex min-h-[125dvh] flex-col justify-center py-28">
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent,color-mix(in_oklab,var(--bg)_58%,transparent)_18%,color-mix(in_oklab,var(--bg)_58%,transparent)_82%,transparent)]" />
+    <div data-shot="index" className="relative py-28 md:py-36">
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent,color-mix(in_oklab,var(--bg)_62%,transparent)_14%,color-mix(in_oklab,var(--bg)_62%,transparent)_86%,transparent)]" />
       <div className="wrap relative">
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-          <h2 className="text-xl font-semibold tracking-tight">{site.work.listTitle}</h2>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter films">
-            {filters.map(({ name, label }) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={filter === name}
-                onClick={() => {
-                  setFilter(name);
-                  const match = projects.find((project) => project.category === name);
-                  if (match) showFilm("index", match.slug);
-                }}
-                className="button button-line min-h-11 px-4 text-[0.9375rem] font-medium aria-pressed:border-text aria-pressed:bg-text aria-pressed:text-bg"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+        <h2 className="title scrub w-fit">{site.work.listTitle}</h2>
+        <div className="mt-7 flex flex-wrap gap-2" role="group" aria-label="Filter films">
+          {filters.map(({ name, label }) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={filter === name}
+              onClick={() => {
+                setFilter(name);
+                const match = projects.find((project) => project.category === name);
+                if (match) showFilm("index", match.slug);
+              }}
+              className="button button-line min-h-11 px-4 text-[0.9375rem] font-medium aria-pressed:border-text aria-pressed:bg-text aria-pressed:text-bg"
+            >
+              {label}
+            </button>
+          ))}
         </div>
-        <ul className="film-list mt-10 flex flex-wrap items-center gap-x-[0.45em] gap-y-[0.12em] text-[clamp(1.7rem,4.7vw,4.9rem)] font-semibold leading-[1.08] tracking-[-0.045em] [font-stretch:118%] md:mt-14">
-          {projects.map((project) => {
-            const off = filter !== null && project.category !== filter;
-            return (
-              <li key={project.slug} data-off={off || undefined}>
-                <a
-                  href={`/work/${project.slug}`}
-                  className="flex items-center gap-[0.22em] py-[0.04em]"
-                  onPointerEnter={() => showFilm("index", project.slug)}
-                  onFocus={() => showFilm("index", project.slug)}
-                  onClick={(event) => {
-                    if (!isPlainClick(event)) return;
-                    event.preventDefault();
-                    openProject(project.slug);
-                  }}
-                >
-                  <span className="relative block h-[0.74em] shrink-0 overflow-hidden rounded-[0.08em] bg-surface" style={{ aspectRatio: Math.max(0.8, Math.min(1.6, project.aspect)) }}>
-                    <Image src={project.poster} alt="" fill sizes="120px" className="object-cover" />
-                  </span>
-                  {project.title}
-                </a>
-              </li>
-            );
-          })}
+        <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:mt-16 md:grid-cols-4 md:gap-x-6 md:gap-y-14 md:pb-24">
+          {projects.map((project) => (
+            <li key={project.slug} className="md:even:translate-y-24">
+              <Card project={project} off={filter !== null && project.category !== filter} onPoint={() => showFilm("index", project.slug)} />
+            </li>
+          ))}
         </ul>
       </div>
     </div>

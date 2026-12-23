@@ -11,12 +11,31 @@ export const site: Site = {
     "Video editor and motion designer. Performance reels, event films, spec ads and SaaS promos for brands and creators.",
   ogImage: "/media/og.jpg",
 
-  sections: ["hero", "work", "compare", "services", "process", "about", "packages", "contact"],
+  sections: ["hero", "work", "compare", "services", "process", "about", "reels", "packages", "contact"],
   contactLabel: "Start a project",
 
+  menu: [
+    { section: "work", label: "Work", film: "cultural-fest" },
+    { section: "services", label: "Services", film: "superbike-stunts" },
+    { section: "process", label: "Process", film: "saas-intro" },
+    { section: "about", label: "About", film: "concert-aftermovie" },
+    { section: "packages", label: "Packages", film: "fashion-walk" },
+    { section: "contact", label: "Contact", film: "car-drift" },
+  ],
+
   hero: {
-    headline: "Cuts that keep people watching.",
+    headline: ["Cuts that keep", "people watching."],
     intro: "Performance reels, event films and product promos, edited for brands and creators.",
+    portrait: {
+      src: "/media/portrait-cutout.webp",
+      alt: "The editor in a bucket hat and sunglasses, resting a hand on the chin",
+      aspect: 860 / 690,
+      centre: 0.585,
+      height: 0.93,
+      phone: { height: 0.6, bottom: 0.3 },
+      headphones: { at: [0.552, 0.688], size: 0.145, turn: [4, 50, -4], band: 1.98, head: [0.95, 1.75, 1.2] },
+    },
+    line: "Raw footage in. Finished films out.",
     film: { video: "/media/hero.mp4", poster: "/media/hero.webp", aspect: 2.2 },
     showreel: {
       title: "Showreel 2026",
@@ -117,6 +136,11 @@ export const site: Site = {
     ],
   },
 
+  reels: {
+    title: "Made for the phone",
+    intro: "Vertical edits, pulled out like a hand of cards. Pick one to watch it with sound.",
+  },
+
   packages: {
     title: "Ways to work together",
     intro: "Pick the closest fit. The final quote depends on footage and length.",
@@ -155,4 +179,6 @@ export const site: Site = {
       { label: "GitHub", href: "https://github.com/saxdy7" },
     ],
   },
+
+  footer: { line: "Got footage?" },
 };

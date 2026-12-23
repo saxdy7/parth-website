@@ -52,8 +52,10 @@ const fog = /* glsl */ `
 export const panelVertex = /* glsl */ `
   varying vec2 vUv;
   varying float vDepth;
+  varying float vHigh;
   void main() {
     vUv = uv;
+    vHigh = (modelMatrix * vec4(position, 1.0)).y;
     vec4 view = modelViewMatrix * vec4(position, 1.0);
     vDepth = -view.z;
     gl_Position = projectionMatrix * view;
@@ -101,6 +103,7 @@ export const haloFragment = /* glsl */ `
   uniform float uTime;
   varying vec2 vUv;
   varying float vDepth;
+  varying float vHigh;
   ${noise}
   ${film}
   ${fog}
@@ -116,6 +119,7 @@ export const haloFragment = /* glsl */ `
     color /= 1.0 + 1.6 * dot(color, vec3(0.2126, 0.7152, 0.0722));
     color *= glow * smoke * uHaze * max(0.0, uPower - 0.2) * 0.62;
     color *= mix(0.02, 1.0, clearAir(vDepth)) * smoothstep(0.8, 5.0, vDepth);
+    color *= mix(0.4, 1.0, smoothstep(0.0, 2.6, vHigh));   // no hard line where the wall of light meets the floor
     gl_FragColor = vec4(color, 1.0);
   }
 `;
@@ -266,6 +270,8 @@ export const beamsFragment = /* glsl */ `
 export const lensFragment = /* glsl */ `
   uniform sampler2D uScene;
   uniform sampler2D uBeams;
+  uniform sampler2D uPortrait;
+  uniform float uDirect;   // 1 = the portrait fills the window
   uniform vec3 uBackground;
   uniform float uHaze;
   uniform float uGrain;
@@ -292,6 +298,7 @@ export const lensFragment = /* glsl */ `
     vec3 over = max(color - 0.72, 0.0);
     color = min(color, vec3(0.72)) + 0.28 * (1.0 - exp(-over / 0.28));
     color = uBackground + color * (1.0 - uBackground);
+    if (uDirect > 0.0) color = mix(color, min(textureLod(uPortrait, vUv, 0.0).rgb, 1.0), uDirect);
     gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>
     float n = hash(floor(vUv * uResolution) + fract(uTime) * 61.0) - 0.5;

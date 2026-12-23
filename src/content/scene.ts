@@ -5,8 +5,7 @@ import type { SceneSettings } from "./types";
 
 export const scene: SceneSettings = {
   enabled: true,
-  featured: 6,
-  countdown: 2.1,
+  featured: 4,
   speed: 1,
   parallax: 1,
   haze: 1,
@@ -20,6 +19,7 @@ export const scene: SceneSettings = {
     services: { desktop: 1, mobile: 0.25 },
     process: 1,
     about: 0.3,
+    reels: 0.4,
     packages: 0.3,
     contact: { desktop: 0.95, mobile: 0.12 },
   },

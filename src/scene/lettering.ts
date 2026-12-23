@@ -47,61 +47,6 @@ export function letterHeadline(text: string, lines: number, family: string, maxS
   return { texture, aspect: canvas.width / canvas.height };
 }
 
-/** The film leader that counts down before the first film starts. */
-export function createLeader(family: string) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 466;
-  const context = canvas.getContext("2d")!;
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.minFilter = LinearMipmapLinearFilter;
-  const draw = (seconds: number, from: number) => {
-    const { width, height } = canvas;
-    const x = width / 2;
-    const y = height / 2;
-    const number = Math.max(1, from - Math.floor(seconds));
-    const turn = (seconds % 1) * Math.PI * 2 - Math.PI / 2;
-    const flicker = 0.86 + 0.14 * Math.random();
-    const grey = (value: number) => `rgb(${value * flicker} ${value * flicker} ${value * 0.97 * flicker})`;
-    context.fillStyle = grey(214);
-    context.fillRect(0, 0, width, height);
-    context.fillStyle = grey(158);
-    context.beginPath();
-    context.moveTo(x, y);
-    context.arc(x, y, width, -Math.PI / 2, turn);
-    context.fill();
-    context.strokeStyle = grey(46);
-    context.lineWidth = 3;
-    context.beginPath();
-    context.moveTo(0, y);
-    context.lineTo(width, y);
-    context.moveTo(x, 0);
-    context.lineTo(x, height);
-    context.stroke();
-    context.strokeStyle = grey(240);
-    context.lineWidth = 9;
-    for (const radius of [150, 178]) {
-      context.beginPath();
-      context.arc(x, y, radius, 0, Math.PI * 2);
-      context.stroke();
-    }
-    context.strokeStyle = grey(30);
-    context.lineWidth = 6;
-    context.beginPath();
-    context.moveTo(x, y);
-    context.lineTo(x + Math.cos(turn) * width, y + Math.sin(turn) * width);
-    context.stroke();
-    context.fillStyle = grey(22);
-    context.font = `700 250px ${family}`;
-    context.textAlign = "center";
-    context.textBaseline = "alphabetic";
-    context.fillText(String(number), x, y + 90);
-    texture.needsUpdate = true;
-  };
-  return { texture, aspect: canvas.width / canvas.height, draw };
-}
-
 /** The empty screen at the end: warm lamp light with the contact headline on it. */
 export function letterSlate(text: string, family: string, aspect: number) {
   const canvas = document.createElement("canvas");

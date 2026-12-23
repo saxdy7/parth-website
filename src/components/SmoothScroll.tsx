@@ -9,11 +9,14 @@ export function SmoothScroll() {
     const lenis = new Lenis({ lerp: 0.11, anchors: { offset: -72 }, autoRaf: true });
     const pause = () => lenis.stop();
     const resume = () => lenis.start();
-    window.addEventListener("player:open", pause);
-    window.addEventListener("player:close", resume);
+    if (document.documentElement.dataset.loader) pause();
+    const stops = ["player:open", "menu:open"];
+    const starts = ["player:close", "menu:close", "loader:open"];
+    stops.forEach((name) => window.addEventListener(name, pause));
+    starts.forEach((name) => window.addEventListener(name, resume));
     return () => {
-      window.removeEventListener("player:open", pause);
-      window.removeEventListener("player:close", resume);
+      stops.forEach((name) => window.removeEventListener(name, pause));
+      starts.forEach((name) => window.removeEventListener(name, resume));
       lenis.destroy();
     };
   }, []);

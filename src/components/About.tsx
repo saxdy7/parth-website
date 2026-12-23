@@ -4,7 +4,7 @@ import { site } from "@/content";
 export function About() {
   const { title, paragraphs, portrait, facts, tools } = site.about;
   return (
-    <section id="about" data-section="about" data-shot="empty" className="wrap relative py-32 md:py-48">
+    <section id="about" data-section="about" data-shot="empty" className="wrap relative py-32 md:pb-24 md:pt-48">
       {/* The words light up one after the other as they are reached. */}
       <h2 className="statement max-w-[15ch] text-[clamp(2.8rem,8.4vw,9rem)] font-semibold leading-[0.95] tracking-[-0.05em] [font-stretch:122%]">
         {title.split(" ").map((word, index) => (

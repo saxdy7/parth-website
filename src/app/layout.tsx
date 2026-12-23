@@ -28,6 +28,7 @@ const variables = {
   "--muted": colors.muted,
   "--accent": colors.accent,
   "--on-accent": colors.onAccent,
+  "--paper": colors.paper,
   "--radius": `${radius}px`,
 } as CSSProperties;
 

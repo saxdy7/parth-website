@@ -2,32 +2,37 @@ import Image from "next/image";
 import { site } from "@/content";
 import { ShowreelButton } from "./ShowreelButton";
 
-/** Pinned while the camera flies over the headline and into the big screen. */
+/**
+ * Pinned while the portrait turns from raw into finished and becomes a screen in the hall.
+ * The picture itself is drawn by src/scene/portrait.ts.
+ */
 export function Hero() {
-  const { headline, intro, film, showreel, workLabel } = site.hero;
+  const { headline, intro, line, portrait, showreel, workLabel } = site.hero;
+  const [left, right] = headline;
+  const half = "text-[clamp(2.9rem,4.5vw,5.75rem)] font-bold leading-[0.93] tracking-[-0.05em] md:max-w-[29vw]";
   return (
-    <section id="hero" data-section="hero" data-shot="hero" className="hero relative h-[230vh] motion-reduce:h-dvh">
-      <div className="sticky top-0 flex h-dvh flex-col justify-end overflow-hidden pb-7 pt-20 md:pb-9">
-        <div className="scene-fallback absolute inset-0">
-          <Image src={film.poster} alt="" fill sizes="100vw" className="object-cover opacity-50" />
+    <section id="hero" data-section="hero" data-shot="hero" className="hero relative h-[340vh] text-bg motion-reduce:h-dvh">
+      {/* The bar uses dark letters while it is over this part. */}
+      <div data-light="" className="hero-light absolute inset-x-0 top-0 h-[24vh]" />
+      <div className="sticky top-0 h-dvh overflow-hidden">
+        <div className="scene-fallback absolute inset-0 bg-paper">
+          <Image src={portrait.src} alt={portrait.alt} width={860} height={Math.round(860 / portrait.aspect)} loading="eager" className="absolute bottom-[30%] left-1/2 h-[60%] w-auto max-w-none -translate-x-[58%] md:bottom-0 md:h-[93%]" />
         </div>
-        <div className="wrap hero-copy relative">
-          {/* On wide windows the same words stand in the 3D hall. */}
-          <h1 className="hero-title rise text-center text-[clamp(2.7rem,7.2vw,7.5rem)] font-semibold leading-[0.96] tracking-[-0.045em] text-balance [font-stretch:122%] max-md:text-left">
-            {headline}
+        <div className="hero-copy absolute inset-0 px-[clamp(1.25rem,2.4vw,2.5rem)]">
+          <h1 className="absolute inset-x-[inherit] max-md:bottom-[11.25rem] max-md:left-5 md:contents">
+            <span className={`rise block md:absolute md:left-[clamp(1.25rem,2.4vw,2.5rem)] md:top-[15%] ${half} [font-stretch:122%]`}>{left} </span>
+            <span className={`rise block md:absolute md:right-[clamp(1.25rem,2.4vw,2.5rem)] md:top-[15%] md:text-right ${half} [font-stretch:122%]`} style={{ "--i": 1 } as React.CSSProperties}>{right}</span>
           </h1>
-          <div className="mt-6 flex flex-col gap-6 md:mt-10 md:flex-row md:items-end md:justify-between">
-            <p className="rise max-w-[36ch] text-[1.0625rem] leading-relaxed text-text/90 md:text-lg" style={{ "--i": 1 } as React.CSSProperties}>
-              {intro}
-            </p>
-            <div className="rise flex flex-wrap gap-3" style={{ "--i": 2 } as React.CSSProperties}>
+          <div className="absolute bottom-7 max-md:inset-x-5 md:bottom-9 md:right-[clamp(1.25rem,2.4vw,2.5rem)] md:w-[min(23vw,21rem)] md:text-right">
+            <p className="rise text-[1.0625rem] leading-snug text-balance md:text-lg md:leading-snug" style={{ "--i": 2 } as React.CSSProperties}>{intro}</p>
+            <div className="rise mt-5 flex flex-wrap gap-2 md:justify-end" style={{ "--i": 3 } as React.CSSProperties}>
               <ShowreelButton label={showreel.label} />
-              <a href="#work" className="button button-line">
-                {workLabel}
-              </a>
+              <a href="#work" className="button button-ink">{workLabel}</a>
             </div>
           </div>
         </div>
+        {/* On wide windows these words stand in the 3D hall. */}
+        <p className="hero-line title absolute inset-x-5 bottom-10 text-text md:sr-only">{line}</p>
       </div>
     </section>
   );

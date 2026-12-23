@@ -8,6 +8,7 @@ export type SectionId =
   | "services"
   | "process"
   | "about"
+  | "reels"
   | "packages"
   | "contact";
 
@@ -28,10 +29,16 @@ export type Site = {
   sections: SectionId[];
   /** The one label used for every "contact me" button. */
   contactLabel: string;
+  /** Links in the full-screen menu. film: slug of the project shown beside the link. */
+  menu: { section: SectionId; label: string; film: string }[];
   hero: {
-    headline: string;
+    /** Two short halves. They stand left and right of the head, or under each other on phones. */
+    headline: [string, string];
     intro: string;
-    /** Silent loop on the big screen of the opening. Wide films look best. */
+    portrait: Portrait;
+    /** Stands in the hall once the portrait has become a screen. */
+    line: string;
+    /** Silent loop that follows the portrait on the big screen. Wide films look best. */
     film: { video: string; poster: string; aspect: number };
     /** The longer cut with sound that the showreel button plays. */
     showreel: { title: string; video: string; poster: string; label: string };
@@ -64,6 +71,8 @@ export type Site = {
     facts: { value: string; label: string }[];
     tools: { name: string; logo: string }[];
   };
+  /** All vertical projects as a hand of cards. */
+  reels: { title: string; intro: string };
   packages: {
     title: string;
     intro: string;
@@ -80,6 +89,37 @@ export type Site = {
     projectTypes: string[];
     budgets: string[];
     socials: Link[];
+  };
+  footer: { line: string };
+};
+
+/**
+ * The person in the opening. Positions are measured on the photo:
+ * x runs from 0 (left) to 1 (right), y from 0 (bottom) to 1 (top).
+ */
+export type Portrait = {
+  /** Cut-out photo with a transparent background, PNG or WebP. */
+  src: string;
+  alt: string;
+  /** Width divided by height of the file. */
+  aspect: number;
+  /** Which x of the photo stands in the middle of the window. Usually the nose. */
+  centre: number;
+  /** Height of the photo on wide windows. 1 = the full window. */
+  height: number;
+  /** On phones: height, and how far from the bottom the photo starts. */
+  phone: { height: number; bottom: number };
+  headphones: {
+    /** Point in the middle of the head, at the height of the ears. */
+    at: [number, number];
+    /** From there to one ear, as a part of the photo height. */
+    size: number;
+    /** Degrees: nod, turn (positive looks to the right of the photo), tilt. 0, 0, 0 faces the camera. */
+    turn: [number, number, number];
+    /** Height of the band above the ears in head widths. About 1.4 for short hair, 2 for hats. */
+    band: number;
+    /** Invisible head that hides the far side: width, height, depth. */
+    head: [number, number, number];
   };
 };
 
@@ -111,12 +151,14 @@ export type Theme = {
     text: string;
     /** Secondary text. Keep it readable on the background. */
     muted: string;
-    /** Main buttons and focus outlines. */
+    /** The one loud colour: loading screen, buttons, and everything that is finished. */
     accent: string;
     /** Text on top of the accent colour. */
     onAccent: string;
+    /** Grey behind the raw portrait. */
+    paper: string;
   };
-  /** Corner radius of images, cards and fields, in pixels. Buttons are always pills. */
+  /** Corner radius of images, buttons, cards and fields, in pixels. */
   radius: number;
 };
 
@@ -128,8 +170,6 @@ export type SceneSettings = {
   enabled: boolean;
   /** How many projects get their own screen on the walk. The rest are in the list after it. */
   featured: number;
-  /** Seconds the 3, 2, 1 countdown takes when the page opens. 0 = start with the film. */
-  countdown: number;
   /** Speed of dust, water and the slow camera sway. 1 = default, 0 = still. */
   speed: number;
   /** How far the camera leans towards the pointer. 0 = off. */

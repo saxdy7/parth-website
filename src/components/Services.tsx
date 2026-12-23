@@ -16,7 +16,7 @@ export function Services() {
       )}
       <div className="wrap relative">
         <div className="md:w-[54%]">
-          <h2 className="title reveal">{title}</h2>
+          <h2 className="title scrub w-fit">{title}</h2>
           <div className="mt-10 md:mt-14">
             {items.map((service, index) => (
               <details

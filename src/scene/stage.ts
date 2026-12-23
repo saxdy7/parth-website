@@ -5,8 +5,9 @@ import {
 } from "three";
 import type { ProjectWithMedia, SceneSettings, SectionId, Site, Theme } from "@/content";
 import { Film } from "./films";
-import { createLeader, letterHeadline, letterSlate } from "./lettering";
+import { letterHeadline, letterSlate } from "./lettering";
 import { Panel, type Picture, type Shared } from "./panel";
+import { Portrait } from "./portrait";
 import {
   beamsFragment, bladeFragment, dustFragment, dustVertex, floorFragment, floorVertex, lensFragment, panelVertex, passVertex, textFragment,
 } from "./shaders";
@@ -30,7 +31,8 @@ type Options = {
 // attribute gets its own place in it, one behind the other, in page order.
 // Scrolling moves the camera from place to place, always forwards.
 //
-//   hero      the big screen, with the headline standing in front of it
+//   hero      the portrait. It fills the window, then turns out to be the big screen:
+//             the camera steps back, the picture is finished, and we fly into the film
 //   film      one project on its own screen (data-film, data-side)
 //   index     a wall-sized screen behind the project list
 //   side      a screen beside the text (services)
@@ -94,9 +96,8 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
   const still = (texture: CanvasTexture, aspect: number): Picture => ({ texture, info: new Vector4(aspect, 0, 1, 0) });
 
   // ---- lettering
-  const headline = letterHeadline(site.hero.headline, 2, font, Math.min(2048, renderer.capabilities.maxTextureSize));
-  const leader = createLeader(font);
-  const leaderPicture = still(leader.texture, leader.aspect);
+  const headline = letterHeadline(site.hero.line, 2, font, Math.min(2048, renderer.capabilities.maxTextureSize));
+  const figure = new Portrait({ renderer, settings: site.hero.portrait, theme, blank, small, still: reducedMotion });
   const slate = letterSlate(site.contact.title, font, 16 / 9);
   const slatePicture = still(slate.texture, slate.aspect);
   // Below 1024 px the page shows the title itself, so the screen stays empty.
@@ -168,7 +169,7 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
     let panel: Panel | null = null;
     if (kind !== "empty" && kind !== "timeline") {
       const film = films.get(element.dataset.film ?? defaultFilm) ?? films.get(defaultFilm)!;
-      panel = new Panel(kind === "hero" ? opener : kind === "slate" ? slatePicture : film, blank, radius, shared);
+      panel = new Panel(kind === "hero" ? figure.picture : kind === "slate" ? slatePicture : film, blank, radius, shared);
       panel.flexible = kind === "side";
       scene.add(panel.group);
     }
@@ -195,6 +196,9 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
     return typeof light === "number" ? light : small || portrait ? light.mobile : light.desktop;
   };
 
+  /** Where the camera stands when the portrait has become a screen. */
+  const hall = makeKey();
+
   const place = () => {
     let last = 0;
     shots.forEach((shot, index) => {
@@ -206,12 +210,12 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
       const set = (gap: number) => (index === 0 ? 0 : last - distance - gap);
 
       if (kind === "hero" && panel) {
-        const height = portrait ? 5.6 : 4.55;
-        const aspect = portrait ? 0.92 : 2.4;
-        distance = portrait ? distanceFor(12.4, height * aspect * 1.12) : distanceFor(10, 13.4);
+        const height = portrait ? 6 : 5;
+        const aspect = camera.aspect;
+        distance = portrait ? distanceFor(11.6, height * aspect * 1.12) : distanceFor(10.4, 13.4);
         shot.z = set(3);
         panel.resize(height, aspect);
-        panel.group.position.set(0, portrait ? 3.4 : 4, shot.z);
+        panel.group.position.set(0, portrait ? 3.5 : 4.1, shot.z);
         const letterHeight = 1.8;
         letters.visible = !portrait;
         letters.scale.set(letterHeight * headline.aspect, letterHeight, 1);
@@ -299,11 +303,20 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
       leave.focus = enter.focus - (kind === "empty" ? 0 : forward);
       leave.light = enter.light;
       if (kind === "hero" && panel) {
-        // Ends with the film filling the whole window.
-        const fill = Math.min(panel.size.y, panel.size.x / camera.aspect) / (2 * half);
-        leave.position.set(0, panel.group.position.y, shot.z + fill * 0.93);
-        leave.target.set(0, panel.group.position.y, shot.z);
+        // Starts and ends with the screen filling the whole window. In between the camera stands in the hall.
+        const fill = panel.size.y / (2 * half);
+        hall.position.copy(at);
+        hall.target.copy(look);
+        hall.focus = distance;
+        enter.position.set(0, panel.group.position.y, shot.z + fill);
+        enter.target.set(0, panel.group.position.y, shot.z);
+        enter.focus = fill;
+        leave.position.copy(enter.position).setZ(shot.z + fill * 0.93);
+        leave.target.copy(enter.target);
         leave.focus = fill;
+        if (reducedMotion) {
+          leave.position.copy(enter.position);
+        }
       }
     });
   };
@@ -333,6 +346,7 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
     uniforms: {
       uScene: { value: sceneTarget.texture }, uBeams: { value: beamsB.texture }, uBackground: { value: new Color(theme.colors.background) },
       uHaze: shared.uHaze, uGrain: { value: settings.grain }, uLight: { value: 0 }, uTime: shared.uTime, uResolution: { value: new Vector2() },
+      uPortrait: { value: figure.picture.texture }, uDirect: { value: 0 },
     },
   });
   const passScene = new Scene();
@@ -358,6 +372,7 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
     dustMaterial.uniforms.uPixel.value = ratio;
     camera.aspect = clientWidth / clientHeight;
     portrait = camera.aspect < 0.85;
+    figure.resize(width, height, camera.aspect);
     camera.fov = portrait ? 46 : 32;
     camera.updateProjectionMatrix();
     half = Math.tan(MathUtils.degToRad(camera.fov / 2));
@@ -365,22 +380,25 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
     measure();
   };
 
-  // ---- the opening: a countdown that lights the hall, then the film
+  // ---- the opening
   let loaded = false;
-  let introStart = 0;
-  let introDone = reducedMotion || settings.countdown <= 0 || window.scrollY > window.innerHeight * 0.4;
-  if (!introDone && heroShot?.panel) {
-    leader.draw(0, 3);
-    heroShot.panel.picture = leaderPicture;
-    heroShot.panel.show(leaderPicture);
-  }
-  opener.loadPoster(() => (loaded = true));
+  figure.load(() => (loaded = true));
+  opener.loadPoster();
+  let invitation = 0;
+  // The loading screen says when it opens. From then on the portrait invites visitors to touch it.
+  const onOpen = () => {
+    invitation = performance.now() + 700;
+  };
 
   // ---- pointer: the camera leans a little towards it
   const pointer = new Vector2();
   const lean = new Vector2();
   const onPointerMove = (event: PointerEvent) => {
+    if (window.scrollY < viewport * 0.3) figure.point(event.clientX / canvas.clientWidth, 1 - event.clientY / canvas.clientHeight);
     if (event.pointerType === "mouse") pointer.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
+  };
+  const onPointerOut = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse" || !event.relatedTarget) figure.release();
   };
   const onCue = (event: Event) => {
     const { shot, slug } = (event as CustomEvent<{ shot: ShotKind; slug: string }>).detail;
@@ -435,7 +453,6 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
     let t: number;
     if (scroll < shot.leave.at) {
       t = clamp01((scroll - from.at) / Math.max(1, to.at - from.at));
-      if (shot.kind === "hero") t = smooth(t);
     } else {
       from = shot.leave;
       to = shots[index + 1]?.enter ?? shot.leave;
@@ -445,14 +462,33 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
     if (reducedMotion) t = Math.round(t);
     position.lerpVectors(from.position, to.position, t);
     target.lerpVectors(from.target, to.target, t);
-    const focus = MathUtils.lerp(from.focus, to.focus, t);
+    let focus = MathUtils.lerp(from.focus, to.focus, t);
+
+    // ---- the first stop: step back, finish the picture, fly into the film
+    let direct = 0;
+    let back = 0;
+    const starting = shot.kind === "hero" && from === shot.enter && heroShot?.panel;
+    if (starting) {
+      const step = reducedMotion ? 0 : smooth(clamp01(t / 0.4));
+      const fly = reducedMotion ? 0 : smooth(clamp01((t - 0.64) / 0.36));
+      const end = fly > 0 ? shot.leave : shot.enter;
+      back = step * (1 - fly);
+      position.lerpVectors(end.position, hall.position, back);
+      target.lerpVectors(end.target, hall.target, back);
+      focus = MathUtils.lerp(end.focus, hall.focus, back);
+      direct = 1 - smooth(clamp01(step / 0.025));
+      figure.finish = reducedMotion ? 1 : clamp01((t - 0.2) / 0.24);
+      heroShot.panel!.show(t > 0.56 ? opener : figure.picture);
+      if (t > 0.1) opener.prepare();
+    }
+    const steady = 1 - direct;
     const light = MathUtils.lerp(from.light, to.light, t);
     shared.uFocus.value = focus;
     lean.lerp(pointer, 1 - Math.exp(-delta * 2.5));
     const parallax = reducedMotion || small ? 0 : settings.parallax;
     camera.position.set(
-      position.x + lean.x * 0.4 * parallax + Math.sin(clock * 0.21) * 0.05,
-      Math.max(0.5, position.y + lean.y * 0.22 * parallax + Math.sin(clock * 0.27) * 0.03),
+      position.x + (lean.x * 0.4 * parallax + Math.sin(clock * 0.21) * 0.05) * steady,
+      Math.max(0.5, position.y + (lean.y * 0.22 * parallax + Math.sin(clock * 0.27) * 0.03) * steady),
       position.z,
     );
     camera.lookAt(target);
@@ -462,21 +498,15 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
     camera.updateMatrixWorld();
     floor.position.z = camera.position.z - 40;
 
-    // ---- opening
-    let power = 1;
-    if (!introDone && heroShot?.panel) {
-      if (!introStart && loaded) introStart = now;
-      const time = introStart ? (now - introStart) / 1000 : 0;
-      power = introStart ? (time < 0.35 ? (Math.sin(time * 90) > 0.1 ? 0.7 : 0.1) * (time / 0.35) : 0.75) : 0;
-      if (introStart) opener.play();
-      if (time > settings.countdown && (opener.playing || time > settings.countdown + 1.6)) {
-        introDone = true;
-        opener.restart();
-        heroShot.panel.show(opener);
-      } else leader.draw(Math.min(2.999, (time / settings.countdown) * 3), 3);
+    // ---- portrait
+    if (invitation && now > invitation) {
+      if (figure.resting && direct > 0.9) figure.invite();
+      invitation = small ? now + 6500 : 0;
     }
+    if (heroShot?.panel?.showing.includes(figure.picture) && (starting || scroll < heroShot.bottom)) figure.render(delta, direct > 0.5);
+    lensMaterial.uniforms.uDirect.value = direct;
     lensMaterial.uniforms.uLight.value = light;
-    lettersMaterial.uniforms.uOpacity.value += ((introStart || introDone ? 0.96 : 0) - lettersMaterial.uniforms.uOpacity.value) * (reducedMotion ? 1 : 1 - Math.exp(-delta * 3.2));
+    lettersMaterial.uniforms.uOpacity.value = starting ? 0.96 * smooth(clamp01((back - 0.55) / 0.4)) : 0;
 
     // ---- screens
     for (const film of allFilms) film.wanted = false;
@@ -507,7 +537,7 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
       const near = nearness(ahead);
       // Below 1024 px the contact details take this place, so only the glow stays.
       item.panel.presence = item.kind === "slate" && canvas.clientWidth < 1024 ? 0 : near;
-      item.panel.power = (item.kind === "hero" ? power : 1) * near;
+      item.panel.power = near * (item.kind === "hero" && item.panel.picture === figure.picture ? 1 - 0.26 * figure.finish : 1);
       item.panel.update(delta, reducedMotion);
       consider(item.panel, ahead);
     }
@@ -541,14 +571,14 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
     }
     const awake = !document.hidden && light > 0.03;
     for (const film of allFilms) {
-      if (film.wanted && awake && introStart + Number(introDone) > 0) film.play();
+      if (film.wanted && awake) film.play();
       else film.pause();
     }
     // Once the opening has settled, fetch the remaining posters so nothing pops in.
-    if (introDone && idleLoad < allFilms.length && countedFrames % 12 === 0) allFilms[idleLoad++].loadPoster();
+    if (!first && idleLoad < allFilms.length && countedFrames % 12 === 0) allFilms[idleLoad++].loadPoster();
     // The film after the current one gets ready early.
     const upcoming = shots[index + 1]?.panel?.picture;
-    if (introDone && awake && upcoming instanceof Film) upcoming.prepare();
+    if (!first && awake && upcoming instanceof Film) upcoming.prepare();
 
     // ---- light source for beams and dust
     if (brightest) {
@@ -563,7 +593,7 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
     }
     uniformsCamera();
 
-    if (light < 0.004) {
+    if (light < 0.004 || direct > 0.999) {
       renderer.setRenderTarget(null);
       passMesh.material = lensMaterial;
       renderer.render(passScene, lens);
@@ -623,6 +653,8 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
   canvasObserver.observe(canvas);
   pageObserver.observe(document.body);
   window.addEventListener("pointermove", onPointerMove, { passive: true });
+  document.addEventListener("pointerout", onPointerOut, { passive: true });
+  window.addEventListener("loader:open", onOpen);
   window.addEventListener("scene:film", onCue);
   document.addEventListener("visibilitychange", onVisibility);
   canvas.addEventListener("webglcontextlost", onContextLost);
@@ -636,14 +668,17 @@ export function startStage({ canvas, projects, site, settings, theme, font, redu
     canvasObserver.disconnect();
     pageObserver.disconnect();
     window.removeEventListener("pointermove", onPointerMove);
+    document.removeEventListener("pointerout", onPointerOut);
+    window.removeEventListener("loader:open", onOpen);
     window.removeEventListener("scene:film", onCue);
+    figure.dispose();
     document.removeEventListener("visibilitychange", onVisibility);
     canvas.removeEventListener("webglcontextlost", onContextLost);
     canvas.removeEventListener("webglcontextrestored", start);
     allFilms.forEach((film) => film.dispose());
     shots.forEach((shot) => shot.panel?.dispose());
     clips.forEach((clip) => clip.panel.dispose());
-    for (const item of [headline.texture, leader.texture, slate.texture, emptySlate.texture, blank, mirrorTarget, sceneTarget, beamsA, beamsB, unit, floor.geometry,
+    for (const item of [headline.texture, slate.texture, emptySlate.texture, blank, mirrorTarget, sceneTarget, beamsA, beamsB, unit, floor.geometry,
       dustGeometry, passMesh.geometry, lettersMaterial, floorMaterial, dustMaterial, bladeMaterial, beamsMaterial, lensMaterial]) item.dispose();
     renderer.dispose();
   };

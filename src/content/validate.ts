@@ -33,6 +33,8 @@ export function validateContent() {
   if (scene.featured < 1) problems.push("scene.ts, featured: use at least 1");
 
   file(site.ogImage, "site.ts, ogImage");
+  site.menu.forEach((item) => film(item.film, `site.ts, menu "${item.label}"`));
+  file(site.hero.portrait.src, "site.ts, hero.portrait");
   file(site.hero.film.video, "site.ts, hero.film");
   file(site.hero.film.poster, "site.ts, hero.film");
   file(site.hero.showreel.video, "site.ts, hero.showreel");

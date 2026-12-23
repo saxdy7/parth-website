@@ -1,6 +1,6 @@
 import type { Theme } from "./types";
 
-// The page is neutral on purpose: the colour comes from the films.
+// One loud colour on neutral greys. Everything else comes from the films.
 
 export const theme: Theme = {
   colors: {
@@ -8,8 +8,9 @@ export const theme: Theme = {
     surface: "#141618",
     text: "#f1f2f0",
     muted: "#a7acae",
-    accent: "#f1f2f0",
-    onAccent: "#0d0f10",
+    accent: "#ff4d1c",
+    onAccent: "#120906",
+    paper: "#d9dcdc",
   },
-  radius: 6,
+  radius: 10,
 };

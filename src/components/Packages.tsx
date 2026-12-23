@@ -9,7 +9,7 @@ export function Packages() {
   const poster = projects.find((project) => project.slug === lead.film)?.poster;
   return (
     <section id="packages" data-section="packages" data-shot="empty" className="wrap relative py-28 md:py-40">
-      <h2 className="title reveal">{title}</h2>
+      <h2 className="title scrub w-fit">{title}</h2>
       <p className="lead reveal mt-4">{intro}</p>
       <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-8">
         <article className="reveal relative flex min-h-[34rem] flex-col justify-end overflow-hidden rounded-card bg-surface p-6 md:p-10 lg:col-span-7 lg:min-h-[44rem]">
