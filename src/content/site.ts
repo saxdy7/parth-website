@@ -6,7 +6,7 @@ import type { Site } from "./types";
 export const site: Site = {
   name: "Sandeep Mamidala",
   role: "Video editor and motion designer",
-  url: "https://example.com",
+  url: "https://parth-video-portfolio.vercel.app",
   description:
     "Video editor and motion designer. Performance reels, event films, spec ads and SaaS promos for brands and creators.",
   ogImage: "/media/og.jpg",
