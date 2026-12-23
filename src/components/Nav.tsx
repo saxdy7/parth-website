@@ -17,7 +17,7 @@ export function Nav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-30 bg-linear-to-b from-bg from-35% via-bg/80 via-65% to-transparent pb-5">
+    <header className="fixed inset-x-0 top-0 z-30 bg-linear-to-b from-bg/90 to-transparent pb-6">
       <div className="wrap flex h-16 items-center justify-between gap-6">
         <a href="#hero" className="py-2 text-[1.0625rem] font-semibold tracking-tight [font-stretch:112%]">
           {site.name}

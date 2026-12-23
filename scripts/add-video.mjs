@@ -4,12 +4,12 @@
 //   npm run add-video -- "D:/exports/my-reel.mp4" my-reel --poster 7.5
 //
 // --start / --length   use only part of the video (seconds)
-// --poster             the moment used for the poster and the hover loop
+// --poster             the moment used for the poster and the loop
 //
 // Writes to public/media/projects:
 //   <slug>.mp4        full video, 720p, plays in the player
-//   <slug>-loop.mp4   4 s silent loop, plays when a card is hovered
-//   <slug>.webp       poster, used on the card, in the 3D wall and in link previews
+//   <slug>-loop.mp4   5 s silent loop, plays on the screens in the 3D hall
+//   <slug>.webp       poster, used in the list, in the 3D hall and in link previews
 //
 // Needs ffmpeg on your PATH (https://ffmpeg.org).
 import { execFile } from "node:child_process";
@@ -60,8 +60,8 @@ await ffmpeg(
   ...web, "-crf", "26", "-c:a", "aac", "-b:a", "128k", out(".mp4"),
 );
 await ffmpeg(
-  "-ss", posterAt, "-t", "4", "-i", source,
-  "-an", "-vf", `scale=${wide ? 640 : 360}:-2,fps=24`, ...web, "-crf", "30", out("-loop.mp4"),
+  "-ss", posterAt, "-t", "5", "-i", source,
+  "-an", "-vf", `scale=${wide ? 960 : 540}:-2,fps=30`, ...web, "-crf", "26", out("-loop.mp4"),
 );
 await ffmpeg(
   "-ss", posterAt, "-i", source,

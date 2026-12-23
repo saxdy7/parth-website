@@ -4,7 +4,7 @@ import type { Project } from "./types";
 // Replace them with your own. To add one:
 //   1. npm run add-video -- "path/to/video.mp4" my-slug
 //   2. copy a block below and change it
-// The order here is the order on the site and in the 3D wall.
+// The order here is the order on the site. The first ones get their own screen (scene.ts, featured).
 
 const vertical = 9 / 16;
 const wide = 16 / 9;
@@ -31,22 +31,12 @@ export const projects: Project[] = [
     duration: "0:09",
   },
   {
-    slug: "myntra-spec",
-    title: "Glamfest Tour",
-    category: "Spec ads",
-    client: "Unofficial Myntra spec",
+    slug: "concert-aftermovie",
+    title: "Concert Aftermovie",
+    category: "Event films",
+    client: "Campus concert",
     year: 2026,
-    description: "Cut-out models, an app shopping flow on the kicks and a city list. Made as a spec piece, not commissioned.",
-    aspect: vertical,
-    duration: "0:14",
-  },
-  {
-    slug: "saas-intro",
-    title: "SaaS Intro",
-    category: "Motion design",
-    client: "Personal project",
-    year: 2026,
-    description: "Kinetic type, glass panels and quick camera moves, built as an After Effects script.",
+    description: "Arrival to encore: stage lights, crowd reactions and black-and-white cutaways timed to the set.",
     aspect: wide,
     duration: "0:14",
   },
@@ -61,6 +51,16 @@ export const projects: Project[] = [
     duration: "0:14",
   },
   {
+    slug: "saas-intro",
+    title: "SaaS Intro",
+    category: "Motion design",
+    client: "Personal project",
+    year: 2026,
+    description: "Kinetic type, glass panels and quick camera moves, built as an After Effects script.",
+    aspect: wide,
+    duration: "0:14",
+  },
+  {
     slug: "studio-reel",
     title: "Tracked Text Promo",
     category: "Reels",
@@ -71,22 +71,12 @@ export const projects: Project[] = [
     duration: "0:14",
   },
   {
-    slug: "concert-aftermovie",
-    title: "Concert Aftermovie",
-    category: "Event films",
-    client: "Campus concert",
-    year: 2026,
-    description: "Arrival to encore: stage lights, crowd reactions and black-and-white cutaways timed to the set.",
-    aspect: wide,
-    duration: "0:14",
-  },
-  {
-    slug: "spotify-spec",
-    title: "AI Playlist",
+    slug: "myntra-spec",
+    title: "Glamfest Tour",
     category: "Spec ads",
-    client: "Unofficial Spotify spec",
+    client: "Unofficial Myntra spec",
     year: 2026,
-    description: "A prompt-to-playlist story with track rows landing on the kicks. Made as a spec piece, not commissioned.",
+    description: "Cut-out models, an app shopping flow on the kicks and a city list. Made as a spec piece, not commissioned.",
     aspect: vertical,
     duration: "0:14",
   },
@@ -99,6 +89,16 @@ export const projects: Project[] = [
     description: "Live band, riders and burnouts, with slow-motion beats in the smoke.",
     aspect: vertical,
     duration: "0:13",
+  },
+  {
+    slug: "spotify-spec",
+    title: "AI Playlist",
+    category: "Spec ads",
+    client: "Unofficial Spotify spec",
+    year: 2026,
+    description: "A prompt-to-playlist story with track rows landing on the kicks. Made as a spec piece, not commissioned.",
+    aspect: vertical,
+    duration: "0:14",
   },
   {
     slug: "challenge-saas",

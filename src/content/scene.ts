@@ -1,26 +1,26 @@
 import type { SceneSettings } from "./types";
 
-// The 3D screens are made from src/content/projects.ts, so new projects show up
-// here by themselves.
-//
-// Formations: wall, drift, ring, helix, timeline, screens.
-// "screens" turns the footage back into empty green screens.
+// The 3D hall behind the page. Every light in it is one of your films, so new
+// projects change how it looks by themselves.
 
 export const scene: SceneSettings = {
   enabled: true,
-  screens: 34,
-  liveVideos: 6,
+  featured: 6,
+  countdown: 2.1,
   speed: 1,
   parallax: 1,
-  introSeconds: 2.6,
-  sections: {
-    hero: { formation: "wall", dim: 0, dimMobile: 0.1 },
-    work: { formation: "drift", dim: 1 },
-    compare: { formation: "drift", dim: 0.7, dimMobile: 1 },
-    services: { formation: "helix", dim: 0.05, dimMobile: 0.92 },
-    process: { formation: "timeline", dim: 0.05, dimMobile: 0.1 },
-    about: { formation: "drift", dim: 0.85, dimMobile: 1 },
-    packages: { formation: "drift", dim: 0.75, dimMobile: 1 },
-    contact: { formation: "screens", dim: 0.05, dimMobile: 0.7 },
+  haze: 1,
+  reflection: 1,
+  grain: 0.05,
+  dust: 700,
+  light: {
+    hero: 1,
+    work: 1,
+    compare: 0.5,
+    services: { desktop: 1, mobile: 0.25 },
+    process: 1,
+    about: 0.3,
+    packages: 0.3,
+    contact: { desktop: 0.95, mobile: 0.12 },
   },
 };

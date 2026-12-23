@@ -1,338 +1,606 @@
 import {
-  Color, DynamicDrawUsage, Group, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, MathUtils, Matrix4, Mesh,
-  MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Quaternion, Raycaster, Scene, ShaderMaterial, SRGBColorSpace,
-  type Texture, TextureLoader, Vector2, Vector3, VideoTexture, WebGLRenderer,
+  AddEquation, AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, CustomBlending, DataTexture, HalfFloatType, LinearFilter, LinearMipmapLinearFilter,
+  MathUtils, Matrix4, Mesh, NoToneMapping, OneMinusSrcAlphaFactor, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, Scene, ShaderMaterial, SrcAlphaFactor, SRGBColorSpace, type Texture,
+  Vector2, Vector3, Vector4, WebGLRenderer, WebGLRenderTarget, ZeroFactor,
 } from "three";
-import type { ProjectWithMedia, SceneSettings, SectionId, Theme } from "@/content";
-import { createSlots, formations, type Pose, type Slot, timelineCentre, timelineLift, timelinePlayheadX, timelineTilt, type View } from "./formations";
-import { screenFragment, screenVertex } from "./shaders";
+import type { ProjectWithMedia, SceneSettings, SectionId, Site, Theme } from "@/content";
+import { Film } from "./films";
+import { createLeader, letterHeadline, letterSlate } from "./lettering";
+import { Panel, type Picture, type Shared } from "./panel";
+import {
+  beamsFragment, bladeFragment, dustFragment, dustVertex, floorFragment, floorVertex, lensFragment, panelVertex, passVertex, textFragment,
+} from "./shaders";
 
 type Options = {
   canvas: HTMLCanvasElement;
   projects: ProjectWithMedia[];
+  site: Site;
   settings: SceneSettings;
   theme: Theme;
+  /** Resolved font-family of the page. */
+  font: string;
   reducedMotion: boolean;
   onReady: () => void;
-  onSelect: (slug: string) => void;
 };
 
-type Screen = { slot: Slot; mesh: Mesh<PlaneGeometry, ShaderMaterial>; project: number; hover: number };
-type Anchor = { id: SectionId; top: number; bottom: number };
+// ---------------------------------------------------------------------------
+// How it works
+//
+// The hall is one long room. Every element on the page with a `data-shot`
+// attribute gets its own place in it, one behind the other, in page order.
+// Scrolling moves the camera from place to place, always forwards.
+//
+//   hero      the big screen, with the headline standing in front of it
+//   film      one project on its own screen (data-film, data-side)
+//   index     a wall-sized screen behind the project list
+//   side      a screen beside the text (services)
+//   timeline  every project in a row, sliding past a blade of light
+//   empty     nothing but dust: for sections that bring their own pictures
+//   slate     the lit, empty screen behind the contact form
+//
+// A component changes the film on a screen with showFilm() from ./cue.
+// ---------------------------------------------------------------------------
 
-const smooth = (t: number) => t * t * (3 - 2 * t);
-const makePose = (): Pose => ({ position: new Vector3(), rotation: new Quaternion(), width: 1, bend: 0 });
+type ShotKind = "hero" | "film" | "index" | "side" | "timeline" | "empty" | "slate";
+type Key = { at: number; position: Vector3; target: Vector3; focus: number; light: number };
+type Shot = {
+  element: HTMLElement;
+  kind: ShotKind;
+  section: SectionId;
+  panel: Panel | null;
+  z: number;
+  top: number;
+  bottom: number;
+  enter: Key;
+  leave: Key;
+};
 
-/** Starts the 3D scene on a canvas and returns a function that removes it again. */
-export function startStage({ canvas, projects, settings, theme, reducedMotion, onReady, onSelect }: Options) {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  const background = new Color(theme.colors.background);
-  const accent = new Color(theme.colors.accent);
-  renderer.setClearColor(background, 1);
+const clamp01 = (value: number) => MathUtils.clamp(value, 0, 1);
+const smooth = (value: number) => value * value * (3 - 2 * value);
+const makeKey = (): Key => ({ at: 0, position: new Vector3(), target: new Vector3(), focus: 10, light: 1 });
+const wrap = (value: number, length: number) => ((((value + length / 2) % length) + length) % length) - length / 2;
+
+/** Starts the hall on a canvas and returns a function that removes it again. */
+export function startStage({ canvas, projects, site, settings, theme, font, reducedMotion, onReady }: Options) {
+  const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   renderer.outputColorSpace = SRGBColorSpace;
+  renderer.toneMapping = NoToneMapping;
+  renderer.autoClear = true;
+  renderer.setClearColor(0x000000, 1);
 
   const small = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
-  const count = Math.max(12, small ? Math.min(settings.screens, 24) : settings.screens);
   const speed = reducedMotion ? 0 : settings.speed;
-
   const scene = new Scene();
-  const camera = new PerspectiveCamera(40, 1, 0.1, 60);
-  const geometry = new PlaneGeometry(1, 1, 24, 6);
-  const fog = new Vector2(9, 24);
+  const camera = new PerspectiveCamera(32, 1, 0.1, 90);
+  const mirror = new PerspectiveCamera();
+  mirror.matrixAutoUpdate = false;
+  mirror.matrixWorldAutoUpdate = false;
+  const flip = new Matrix4().makeScale(1, -1, 1);
 
-  // ---- textures: one per project, shared by every screen that shows it
-  const loader = new TextureLoader();
-  const posters: Texture[] = [];
-  const videos: { element: HTMLVideoElement; texture: VideoTexture; project: number; ready: boolean }[] = [];
-  const setMap = (project: number, texture: Texture, isVideo: boolean) => {
-    for (const screen of screens) {
-      if (screen.project !== project) continue;
-      const { uniforms } = screen.mesh.material;
-      uniforms.uMap.value = texture;
-      uniforms.uHasMap.value = 1;
-      uniforms.uIsVideo.value = isVideo ? 1 : 0;
-    }
-  };
+  const blank = new DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+  blank.needsUpdate = true;
+  const shared: Shared = { uFocus: { value: 12 }, uHaze: { value: settings.haze }, uTime: { value: 0 } };
+  const radius = Math.min(0.2, theme.radius / 110);
 
-  // ---- screens
-  const slots = createSlots(projects.map((project) => project.aspect), count, small ? 5 : 7);
-  const screens: Screen[] = slots.map((slot) => {
-    const material = new ShaderMaterial({
-      vertexShader: screenVertex,
-      fragmentShader: screenFragment,
-      transparent: true,
-      side: 2,
-      uniforms: {
-        uMap: { value: null }, uHasMap: { value: 0 }, uIsVideo: { value: 0 },
-        uSize: { value: new Vector2(1, 1) }, uRadius: { value: 0.08 }, uBend: { value: 0 }, uFlex: { value: 0 },
-        uKey: { value: reducedMotion ? 1 : 0 }, uSeed: { value: slot.seed }, uDim: { value: 0 }, uHover: { value: 0 },
-        uFog: { value: fog }, uGreen: { value: accent }, uBackground: { value: background },
-      },
-    });
-    const mesh = new Mesh(geometry, material);
-    mesh.frustumCulled = false;
-    scene.add(mesh);
-    return { slot, mesh, project: slot.index % projects.length, hover: 0 };
-  });
-
-  let loaded = 0;
-  let introStart = 0;
-  let disposed = false;
-  const settled = () => {
-    loaded += 1;
-    if (loaded === projects.length && !introStart) introStart = performance.now();
-  };
-  projects.forEach((project, index) => {
-    loader.load(
-      project.poster,
-      (texture) => {
-        if (disposed) return texture.dispose();
-        texture.colorSpace = SRGBColorSpace;
-        texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-        texture.minFilter = LinearMipmapLinearFilter;
-        posters.push(texture);
-        if (!videos.some((video) => video.project === index && video.ready)) setMap(index, texture, false);
-        settled();
-      },
-      undefined,
-      settled,
-    );
-  });
-
-  // ---- a few screens play real footage
-  const live = reducedMotion || small ? 0 : Math.min(settings.liveVideos, projects.length);
-  for (let i = 0; i < live; i++) {
-    const project = Math.floor((i * projects.length) / live);
-    const element = document.createElement("video");
-    element.muted = true;
-    element.loop = true;
-    element.playsInline = true;
-    element.preload = "auto";
-    element.src = projects[project].loop;
-    const texture = new VideoTexture(element);
-    texture.colorSpace = SRGBColorSpace;
-    texture.minFilter = LinearFilter;
-    const video = { element, texture, project, ready: false };
-    element.addEventListener("playing", () => {
-      if (video.ready || disposed) return;
-      video.ready = true;
-      setMap(project, texture, true);
-    });
-    videos.push(video);
+  // ---- films
+  const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const upload = (texture: Texture) => renderer.initTexture(texture);
+  const films = new Map<string, Film>();
+  for (const project of projects) {
+    films.set(project.slug, new Film({ poster: project.poster, video: project.loop, aspect: project.aspect }, blank, !reducedMotion, anisotropy, upload));
   }
-  let videosPlaying = false;
-  const playVideos = (play: boolean) => {
-    if (play === videosPlaying) return;
-    videosPlaying = play;
-    for (const { element } of videos) {
-      if (play) element.play().catch(() => {});
-      else element.pause();
+  const opener = new Film({ poster: site.hero.film.poster, video: site.hero.film.video, aspect: site.hero.film.aspect }, blank, !reducedMotion, anisotropy, upload);
+  const allFilms = [opener, ...films.values()];
+  const still = (texture: CanvasTexture, aspect: number): Picture => ({ texture, info: new Vector4(aspect, 0, 1, 0) });
+
+  // ---- lettering
+  const headline = letterHeadline(site.hero.headline, 2, font, Math.min(2048, renderer.capabilities.maxTextureSize));
+  const leader = createLeader(font);
+  const leaderPicture = still(leader.texture, leader.aspect);
+  const slate = letterSlate(site.contact.title, font, 16 / 9);
+  const slatePicture = still(slate.texture, slate.aspect);
+  // Below 1024 px the page shows the title itself, so the screen stays empty.
+  const emptySlate = letterSlate("", font, 16 / 9);
+  const emptySlatePicture = still(emptySlate.texture, slate.aspect);
+  const unit = new PlaneGeometry(1, 1);
+  const lettersMaterial = new ShaderMaterial({
+    vertexShader: panelVertex, fragmentShader: textFragment, transparent: true,
+    // Clears the alpha channel behind the letters, which keeps them out of the light beams.
+    blending: CustomBlending, blendEquation: AddEquation, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor,
+    blendSrcAlpha: ZeroFactor, blendDstAlpha: OneMinusSrcAlphaFactor,
+    uniforms: { uText: { value: headline.texture }, uColor: { value: new Color(theme.colors.text) }, uOpacity: { value: 0 } },
+  });
+  const letters = new Mesh(unit, lettersMaterial);
+  letters.renderOrder = 9;
+  scene.add(letters);
+
+  // ---- floor
+  const mirrorTarget = new WebGLRenderTarget(4, 4, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter });
+  const floorMaterial = new ShaderMaterial({
+    vertexShader: floorVertex, fragmentShader: floorFragment,
+    uniforms: {
+      uMirror: { value: mirrorTarget.texture }, uResolution: { value: new Vector2(1, 1) }, uColor: { value: new Color(theme.colors.background) },
+      uReflection: { value: settings.reflection }, uLevels: { value: 9 }, uTime: shared.uTime,
+    },
+  });
+  const floor = new Mesh(new PlaneGeometry(160, 120), floorMaterial);
+  floor.rotation.x = -Math.PI / 2;
+  floor.renderOrder = -10;
+  scene.add(floor);
+
+  // ---- dust
+  const dustCount = Math.round(settings.dust * (small ? 0.4 : 1));
+  const dustGeometry = new BufferGeometry();
+  dustGeometry.setAttribute("position", new BufferAttribute(Float32Array.from({ length: dustCount * 3 }, () => Math.random()), 3));
+  dustGeometry.setAttribute("aSeed", new BufferAttribute(Float32Array.from({ length: dustCount }, () => Math.random()), 1));
+  const dustMaterial = new ShaderMaterial({
+    vertexShader: dustVertex, fragmentShader: dustFragment, transparent: true, depthWrite: false, blending: AdditiveBlending,
+    uniforms: {
+      uMapA: { value: blank }, uMapB: { value: blank }, uInfoA: { value: opener.info }, uInfoB: { value: new Vector4(1, 0, 0, 0) },
+      uMix: { value: 0 }, uAspect: { value: 1 }, uCamera: { value: new Vector3() }, uTime: shared.uTime, uPixel: { value: 1 },
+      uBox: { value: new Vector3(16, 7, 22) }, uOpacity: { value: 0.5 },
+    },
+  });
+  const dust = new Points(dustGeometry, dustMaterial);
+  dust.frustumCulled = false;
+  dust.renderOrder = 8;
+  scene.add(dust);
+
+  // ---- the row of clips and the blade of light it slides past
+  const bladeMaterial = new ShaderMaterial({
+    vertexShader: panelVertex, fragmentShader: bladeFragment, transparent: true, depthWrite: false, blending: AdditiveBlending,
+    uniforms: { uColor: { value: new Color(theme.colors.text) }, uOpacity: { value: 1 } },
+  });
+  const blade = new Mesh(unit, bladeMaterial);
+  blade.renderOrder = 6;
+  blade.visible = false;
+  scene.add(blade);
+  type Clip = { panel: Panel; x: number };
+  let clips: Clip[] = [];
+  let clipsLength = 1;
+  let clipHeight = 1;
+
+  // ---- places in the hall, one per data-shot element
+  const defaultFilm = projects[0].slug;
+  const shots: Shot[] = [...document.querySelectorAll<HTMLElement>("[data-shot]")].map((element) => {
+    const kind = element.dataset.shot as ShotKind;
+    const section = element.closest<HTMLElement>("[data-section]")?.dataset.section as SectionId;
+    let panel: Panel | null = null;
+    if (kind !== "empty" && kind !== "timeline") {
+      const film = films.get(element.dataset.film ?? defaultFilm) ?? films.get(defaultFilm)!;
+      panel = new Panel(kind === "hero" ? opener : kind === "slate" ? slatePicture : film, blank, radius, shared);
+      panel.flexible = kind === "side";
+      scene.add(panel.group);
     }
+    if (kind === "timeline") {
+      const count = Math.max(12, projects.length);
+      clips = Array.from({ length: count }, (_, i) => {
+        const clip = new Panel(films.get(projects[i % projects.length].slug)!, blank, radius * 0.7, shared);
+        scene.add(clip.group);
+        return { panel: clip, x: 0 };
+      });
+    }
+    return { element, kind, section, panel, z: 0, top: 0, bottom: 0, enter: makeKey(), leave: makeKey() };
+  });
+  const heroShot = shots.find((shot) => shot.kind === "hero");
+
+  // ---- where the camera stands for each place
+  let viewport = 1;
+  let half = 1;
+  let portrait = false;
+  const seen = (distance: number) => 2 * half * distance;
+  const distanceFor = (height: number, width: number) => Math.max(height, width / camera.aspect) / (2 * half);
+  const lightOf = (section: SectionId) => {
+    const light = settings.light[section];
+    return typeof light === "number" ? light : small || portrait ? light.mobile : light.desktop;
   };
 
-  // ---- playhead and sound track, only visible in the timeline formation
-  const timeline = new Group();
-  timeline.position.copy(timelineCentre);
-  timeline.quaternion.copy(timelineTilt);
-  const playheadMaterial = new MeshBasicMaterial({ color: theme.colors.text, transparent: true, opacity: 0, depthTest: false });
-  const playhead = new Mesh(new PlaneGeometry(0.035, 4.2), playheadMaterial);
-  playhead.position.set(timelinePlayheadX, 0, 0.02);
-  playhead.renderOrder = 10;
-  const barCount = 220;
-  const barMaterial = new MeshBasicMaterial({ color: accent, transparent: true, opacity: 0 });
-  const bars = new InstancedMesh(new PlaneGeometry(1, 1), barMaterial, barCount);
-  bars.instanceMatrix.setUsage(DynamicDrawUsage);
-  bars.frustumCulled = false;
-  timeline.add(bars, playhead);
-  scene.add(timeline);
-  const barMatrix = new Matrix4();
-  const drawSound = (offset: number) => {
-    for (let i = 0; i < barCount; i++) {
-      const n = i + Math.floor(offset / 0.1);
-      const beat = Math.pow(Math.abs(Math.cos(n * 0.196)), 6);
-      const height = 0.06 + (0.16 + 0.62 * beat) * (0.45 + 0.55 * Math.abs(Math.sin(n * 12.9898) * Math.cos(n * 4.1)));
-      barMatrix.makeScale(0.055, height, 1).setPosition((i - barCount / 2) * 0.1 - (offset % 0.1), -1.72, 0);
-      bars.setMatrixAt(i, barMatrix);
-    }
-    bars.instanceMatrix.needsUpdate = true;
-  };
+  const place = () => {
+    let last = 0;
+    shots.forEach((shot, index) => {
+      const { kind, panel, enter, leave } = shot;
+      let distance = 10;
+      let forward = 0.5;
+      const at = new Vector3();
+      const look = new Vector3();
+      const set = (gap: number) => (index === 0 ? 0 : last - distance - gap);
 
-  // ---- page layout: which section is on screen, and how far through it we are
-  let anchors: Anchor[] = [];
-  let viewportHeight = window.innerHeight;
-  const measure = () => {
-    viewportHeight = window.innerHeight;
-    anchors = [...document.querySelectorAll<HTMLElement>("[data-section]")].map((element) => {
-      const box = element.getBoundingClientRect();
-      return { id: element.dataset.section as SectionId, top: box.top + window.scrollY, bottom: box.bottom + window.scrollY };
+      if (kind === "hero" && panel) {
+        const height = portrait ? 5.6 : 4.55;
+        const aspect = portrait ? 0.92 : 2.4;
+        distance = portrait ? distanceFor(12.4, height * aspect * 1.12) : distanceFor(10, 13.4);
+        shot.z = set(3);
+        panel.resize(height, aspect);
+        panel.group.position.set(0, portrait ? 3.4 : 4, shot.z);
+        const letterHeight = 1.8;
+        letters.visible = !portrait;
+        letters.scale.set(letterHeight * headline.aspect, letterHeight, 1);
+        letters.position.set(0, letterHeight / 2 + 0.02, shot.z + 3.6);
+        at.set(0, 2, shot.z + distance);
+        look.set(0, portrait ? 1.6 : 2, shot.z);
+      } else if (kind === "film" && panel) {
+        const aspect = panel.picture.info.x;
+        const right = shot.element.dataset.side === "right";
+        const side = portrait ? 0 : right ? 1 : -1;
+        const height = 4.4 / Math.pow(Math.max(aspect, 0.5), 0.4);
+        distance = portrait ? distanceFor(height / 0.54, height * aspect * 1.14) : distanceFor(height / 0.74, (height * aspect) / 0.54);
+        shot.z = set(3.5);
+        panel.resize(height, aspect);
+        const lift = portrait ? 0.1 : 0.16;
+        const width = seen(distance) * camera.aspect;
+        const offset = side * Math.min(0.24 * width, 0.455 * width - height * aspect * 0.5);
+        panel.group.position.set(offset, height / 2 + lift, shot.z);
+        panel.group.rotation.y = -side * 0.2;
+        at.set(-side * 0.5, portrait ? 1.9 : 1.75, shot.z + distance);
+        look.set(0, height / 2 + lift - (portrait ? 0.17 : 0.03) * seen(distance), shot.z);
+        forward = 0;
+      } else if (kind === "index" && panel) {
+        const aspect = portrait ? 0.8 : 1.9;
+        const height = portrait ? 7 : 5.6;
+        distance = distanceFor(height * 1.22, height * aspect * (portrait ? 1 : 1.12));
+        shot.z = set(4);
+        panel.resize(height, aspect);
+        panel.group.position.set(0, height / 2 + 0.25, shot.z);
+        at.set(0, 2.2, shot.z + distance);
+        look.set(0, height / 2 - 0.1, shot.z);
+        forward = 1.6;
+      } else if (kind === "side" && panel) {
+        const height = 3.7;
+        distance = distanceFor(height * 1.75, 11);
+        shot.z = set(4);
+        panel.resize(height, panel.picture.info.x);
+        panel.group.position.set(portrait ? 0 : 0.27 * seen(distance) * camera.aspect, 2.55, shot.z);
+        panel.group.rotation.y = portrait ? 0 : -0.34;
+        at.set(portrait ? 0 : -0.6, 1.9, shot.z + distance);
+        look.set(0, 2.2, shot.z);
+      } else if (kind === "timeline") {
+        clipHeight = portrait ? 2.6 : 2.7;
+        distance = portrait ? distanceFor(8.8, 4.4) : distanceFor(7.6, 12);
+        shot.z = set(5);
+        let x = 0;
+        for (const clip of clips) {
+          const aspect = clip.panel.picture.info.x;
+          clip.panel.resize(clipHeight, aspect);
+          clip.x = x + (clipHeight * aspect) / 2;
+          x += clipHeight * aspect + 0.14;
+        }
+        clipsLength = x;
+        blade.scale.set(1.5, clipHeight + 1.5, 1);
+        blade.position.set(0, (clipHeight + 1.5) / 2, shot.z + 0.3);
+        at.set(portrait ? 0 : 1.6, 2.5, shot.z + distance);
+        look.set(0, portrait ? 1.3 : 1.45, shot.z);
+      } else if (kind === "slate" && panel) {
+        panel.show(canvas.clientWidth < 1024 ? emptySlatePicture : slatePicture);
+        const height = 3.3;
+        distance = distanceFor(height * 2.1, portrait ? 7.4 : 12.6);
+        forward = 0;
+        shot.z = set(4);
+        panel.resize(height, slate.aspect);
+        const width = seen(distance) * camera.aspect;
+        panel.group.position.set(portrait ? 0 : -0.235 * width, 3.95, shot.z);
+        panel.group.rotation.y = portrait ? 0 : 0.16;
+        at.set(portrait ? 0 : 0.4, 2.1, shot.z + distance);
+        look.set(0, 2.45, shot.z);
+      } else {
+        shot.z = last - 7;
+        distance = 1;
+        at.set(0, 2.1, last - 2.5);
+        look.set(0, 2.1, last - 12);
+        forward = 2.5;
+      }
+      last = shot.z;
+
+      enter.position.copy(at);
+      enter.target.copy(look);
+      enter.focus = kind === "empty" ? 6 : distance;
+      enter.light = lightOf(shot.section);
+      leave.position.copy(at).lerp(look, forward / Math.max(1, at.distanceTo(look)));
+      leave.target.copy(look);
+      leave.focus = enter.focus - (kind === "empty" ? 0 : forward);
+      leave.light = enter.light;
+      if (kind === "hero" && panel) {
+        // Ends with the film filling the whole window.
+        const fill = Math.min(panel.size.y, panel.size.x / camera.aspect) / (2 * half);
+        leave.position.set(0, panel.group.position.y, shot.z + fill * 0.93);
+        leave.target.set(0, panel.group.position.y, shot.z);
+        leave.focus = fill;
+      }
     });
   };
-  const view: View = { halfHeight: 1, halfWidth: 1, portrait: false, time: 0, progress: 0 };
+
+  const measure = () => {
+    viewport = window.innerHeight;
+    for (const shot of shots) {
+      const box = shot.element.getBoundingClientRect();
+      shot.top = box.top + window.scrollY;
+      shot.bottom = box.bottom + window.scrollY;
+      shot.enter.at = shot.top;
+      shot.leave.at = Math.max(shot.top, shot.bottom - viewport);
+    }
+  };
+
+  // ---- picture size and lens
+  const lens = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const sceneTarget = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: small ? 0 : 4 });
+  const beamsA = new WebGLRenderTarget(4, 4, { type: HalfFloatType, depthBuffer: false });
+  const beamsB = beamsA.clone();
+  const beamsMaterial = new ShaderMaterial({
+    vertexShader: passVertex, fragmentShader: beamsFragment, depthTest: false, depthWrite: false,
+    uniforms: { uSource: { value: null }, uCentre: { value: new Vector2(0.5, 0.6) }, uLength: { value: 0.6 }, uThreshold: { value: 0.3 } },
+  });
+  const lensMaterial = new ShaderMaterial({
+    vertexShader: passVertex, fragmentShader: lensFragment, depthTest: false, depthWrite: false,
+    uniforms: {
+      uScene: { value: sceneTarget.texture }, uBeams: { value: beamsB.texture }, uBackground: { value: new Color(theme.colors.background) },
+      uHaze: shared.uHaze, uGrain: { value: settings.grain }, uLight: { value: 0 }, uTime: shared.uTime, uResolution: { value: new Vector2() },
+    },
+  });
+  const passScene = new Scene();
+  const passMesh = new Mesh(new PlaneGeometry(2, 2), beamsMaterial);
+  passMesh.frustumCulled = false;
+  passScene.add(passMesh);
+
+  let ratio = Math.min(window.devicePixelRatio || 1, small ? 1.4 : 1.5);
   const resize = () => {
     const { clientWidth, clientHeight } = canvas;
     if (!clientWidth || !clientHeight) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75));
+    renderer.setPixelRatio(ratio);
     renderer.setSize(clientWidth, clientHeight, false);
+    const width = Math.round(clientWidth * ratio);
+    const height = Math.round(clientHeight * ratio);
+    sceneTarget.setSize(width, height);
+    beamsA.setSize(width >> 2, height >> 2);
+    beamsB.setSize(width >> 2, height >> 2);
+    mirrorTarget.setSize(width >> 1, height >> 1);
+    floorMaterial.uniforms.uResolution.value.set(width, height);
+    floorMaterial.uniforms.uLevels.value = Math.log2(Math.max(width, height) / 2);
+    lensMaterial.uniforms.uResolution.value.set(clientWidth, clientHeight);
+    dustMaterial.uniforms.uPixel.value = ratio;
     camera.aspect = clientWidth / clientHeight;
-    view.portrait = camera.aspect < 0.85;
-    camera.fov = view.portrait ? 54 : 40;
+    portrait = camera.aspect < 0.85;
+    camera.fov = portrait ? 46 : 32;
     camera.updateProjectionMatrix();
-    view.halfHeight = Math.tan(MathUtils.degToRad(camera.fov / 2));
-    view.halfWidth = view.halfHeight * camera.aspect;
+    half = Math.tan(MathUtils.degToRad(camera.fov / 2));
+    place();
     measure();
   };
 
-  // ---- pointer: parallax, hover and click on the hero wall
+  // ---- the opening: a countdown that lights the hall, then the film
+  let loaded = false;
+  let introStart = 0;
+  let introDone = reducedMotion || settings.countdown <= 0 || window.scrollY > window.innerHeight * 0.4;
+  if (!introDone && heroShot?.panel) {
+    leader.draw(0, 3);
+    heroShot.panel.picture = leaderPicture;
+    heroShot.panel.show(leaderPicture);
+  }
+  opener.loadPoster(() => (loaded = true));
+
+  // ---- pointer: the camera leans a little towards it
   const pointer = new Vector2();
-  const ray = new Raycaster();
-  let overWall = false;
-  let hitArea: HTMLElement | null = null;
-  let hovered: Screen | null = null;
+  const lean = new Vector2();
   const onPointerMove = (event: PointerEvent) => {
-    pointer.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
-    const target = event.target as Element | null;
-    overWall = event.pointerType === "mouse" && target instanceof HTMLElement && target.hasAttribute("data-scene-hit");
-    if (overWall) hitArea = target as HTMLElement;
+    if (event.pointerType === "mouse") pointer.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
   };
-  const pick = () => {
-    ray.setFromCamera(pointer, camera);
-    const hit = ray.intersectObjects(screens.map((screen) => screen.mesh), false)[0];
-    return hit ? screens.find((screen) => screen.mesh === hit.object) ?? null : null;
-  };
-  const onClick = (event: MouseEvent) => {
-    if (!(event.target instanceof HTMLElement) || !event.target.hasAttribute("data-scene-hit")) return;
-    pointer.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
-    const screen = pick();
-    if (screen) onSelect(projects[screen.project].slug);
+  const onCue = (event: Event) => {
+    const { shot, slug } = (event as CustomEvent<{ shot: ShotKind; slug: string }>).detail;
+    const film = films.get(slug);
+    const panel = shots.find((item) => item.kind === shot)?.panel;
+    if (!film || !panel) return;
+    film.loadPoster();
+    panel.show(film);
   };
 
   // ---- frame loop
-  const from = makePose();
-  const to = makePose();
-  const look = new Vector2();
-  let clock = 0;
-  let last = performance.now();
-  let lastScroll = window.scrollY;
-  let flex = 0;
+  const position = new Vector3();
+  const target = new Vector3();
+  const point = new Vector3();
+  const centre = new Vector2(0.5, 0.6);
   let frame = 0;
+  let last = performance.now();
+  let clock = 0;
   let first = true;
-
-  const sectionProgress = (anchor: Anchor, scroll: number) =>
-    MathUtils.clamp((scroll + viewportHeight - anchor.top) / (anchor.bottom - anchor.top + viewportHeight), 0, 1);
-  const dimOf = (id: SectionId) => {
-    const section = settings.sections[id];
-    return view.portrait || small ? section.dimMobile ?? section.dim : section.dim;
-  };
+  let drift = 0;
+  let slowFrames = 0;
+  let countedFrames = 0;
+  let idleLoad = 0;
 
   const render = (now: number) => {
     frame = requestAnimationFrame(render);
-    const delta = Math.min(0.05, (now - last) / 1000);
+    const elapsed = now - last;
+    const delta = Math.min(0.05, elapsed / 1000);
     last = now;
     clock += delta * speed;
-    if (!anchors.length) return;
+    shared.uTime.value = clock;
+    if (!shots.length) return;
 
+    // Slower graphics cards get a smaller picture instead of a stutter.
+    countedFrames += 1;
+    if (elapsed > 26) slowFrames += 1;
+    if (countedFrames === 90) {
+      if (slowFrames > 45 && ratio > 0.75 && clock > 3) {
+        ratio = Math.max(0.75, ratio * 0.75);
+        resize();
+      }
+      countedFrames = slowFrames = 0;
+    }
+
+    // ---- camera
     const scroll = window.scrollY;
-    const centre = scroll + viewportHeight / 2;
-    const velocity = delta > 0 ? (scroll - lastScroll) / delta / viewportHeight : 0;
-    lastScroll = scroll;
-    flex += (MathUtils.clamp(reducedMotion ? 0 : velocity * 0.12, -0.35, 0.35) - flex) * (1 - Math.exp(-delta * 6));
-
-    // Two sections are blended while the line between them crosses the middle of the window.
-    let current = anchors.findIndex((anchor) => centre < anchor.bottom);
-    if (current < 0) current = anchors.length - 1;
-    const reach = viewportHeight * 0.42;
-    let a = current;
-    let b = current;
-    let blend = 0;
-    if (current + 1 < anchors.length && centre > anchors[current].bottom - reach) {
-      b = current + 1;
-      blend = (centre - (anchors[current].bottom - reach)) / (reach * 2);
-    } else if (current > 0 && centre < anchors[current].top + reach) {
-      a = current - 1;
-      blend = (centre - (anchors[current].top - reach)) / (reach * 2);
+    let index = 0;
+    while (index < shots.length - 1 && scroll >= shots[index + 1].enter.at) index += 1;
+    const shot = shots[index];
+    let from = shot.enter;
+    let to = shot.leave;
+    let t: number;
+    if (scroll < shot.leave.at) {
+      t = clamp01((scroll - from.at) / Math.max(1, to.at - from.at));
+      if (shot.kind === "hero") t = smooth(t);
+    } else {
+      from = shot.leave;
+      to = shots[index + 1]?.enter ?? shot.leave;
+      t = to === from ? 0 : clamp01((scroll - from.at) / Math.max(1, to.at - from.at));
+      t = smooth(clamp01((t - 0.12) / 0.76));
     }
-    if (reducedMotion) blend = Math.round(blend);
-
-    const formA = settings.sections[anchors[a].id].formation;
-    const formB = settings.sections[anchors[b].id].formation;
-    const progressA = reducedMotion ? 0.5 : sectionProgress(anchors[a], scroll);
-    const progressB = reducedMotion ? 0.5 : sectionProgress(anchors[b], scroll);
-    // Darken early and brighten late, so screens are never bright behind the next section's text.
-    const dimA = dimOf(anchors[a].id);
-    const dimB = dimOf(anchors[b].id);
-    const dim = MathUtils.lerp(dimA, dimB, smooth(MathUtils.clamp(blend * 1.8 - (dimB < dimA ? 0.8 : 0), 0, 1)));
-    const intro = reducedMotion ? 10 : introStart ? (now - introStart) / 1000 / Math.max(0.1, settings.introSeconds) : 0;
-    playVideos(!document.hidden && dim < 0.6 && introStart > 0);
-
-    if (overWall && !small) {
-      const next = pick();
-      if (next !== hovered) {
-        hovered = next;
-        if (hitArea) hitArea.style.cursor = next ? "pointer" : "";
-      }
-    } else if (hovered) {
-      hovered = null;
-      if (hitArea) hitArea.style.cursor = "";
-    }
-
-    view.time = clock;
-    for (const screen of screens) {
-      const { slot, mesh } = screen;
-      const { uniforms } = mesh.material;
-      const t = smooth(MathUtils.clamp(blend * 1.45 - slot.seed * 0.45, 0, 1));
-      view.progress = progressA;
-      formations[formA](slot, view, from);
-      if (t > 0) {
-        view.progress = progressB;
-        formations[formB](slot, view, to);
-        from.position.lerp(to.position, t);
-        from.position.z -= Math.sin(t * Math.PI) * 1.6 * (formA === formB ? 0 : 1);
-        from.rotation.slerp(to.rotation, t);
-        from.width = MathUtils.lerp(from.width, to.width, t);
-        from.bend = MathUtils.lerp(from.bend, to.bend, t);
-      }
-      screen.hover += ((screen === hovered ? 1 : 0) - screen.hover) * (1 - Math.exp(-delta * 12));
-
-      const width = from.width * (1 + screen.hover * 0.04);
-      mesh.position.copy(from.position);
-      mesh.quaternion.copy(from.rotation);
-      mesh.scale.set(width, width / slot.aspect, 1);
-      uniforms.uSize.value.set(width, width / slot.aspect);
-      uniforms.uBend.value = from.bend;
-      uniforms.uFlex.value = flex;
-      uniforms.uHover.value = screen.hover;
-      uniforms.uDim.value = dim;
-      const opened = MathUtils.clamp(intro * 1.8 - slot.seed * 0.8, 0, 1);
-      const footage = MathUtils.lerp(formA === "screens" ? 0 : 1, formB === "screens" ? 0 : 1, t);
-      uniforms.uKey.value = Math.min(opened, footage);
-      mesh.visible = dim < 0.99;
-    }
-
-    const timelineAmount =
-      (formA === "timeline" ? 1 - smooth(MathUtils.clamp(blend * 2, 0, 1)) : 0) +
-      (formB === "timeline" && b !== a ? smooth(MathUtils.clamp(blend * 2 - 1, 0, 1)) : 0);
-    timeline.visible = timelineAmount > 0.001;
-    if (timeline.visible) {
-      const progress = formB === "timeline" ? progressB : progressA;
-      timeline.position.y = timelineCentre.y + (view.portrait ? timelineLift : 0);
-      bars.visible = !view.portrait || viewportHeight > 720;
-      drawSound(clock * 0.12 + progress * 4 + 100);
-      playheadMaterial.opacity = timelineAmount;
-      barMaterial.opacity = timelineAmount * 0.85;
-      playhead.scale.y = view.portrait ? 0.8 : 1;
-    }
-
+    if (reducedMotion) t = Math.round(t);
+    position.lerpVectors(from.position, to.position, t);
+    target.lerpVectors(from.target, to.target, t);
+    const focus = MathUtils.lerp(from.focus, to.focus, t);
+    const light = MathUtils.lerp(from.light, to.light, t);
+    shared.uFocus.value = focus;
+    lean.lerp(pointer, 1 - Math.exp(-delta * 2.5));
     const parallax = reducedMotion || small ? 0 : settings.parallax;
-    look.lerp(pointer, 1 - Math.exp(-delta * 3));
-    camera.position.set(look.x * 0.35 * parallax, look.y * 0.22 * parallax, 0);
-    camera.rotation.set(look.y * 0.025 * parallax, -look.x * 0.04 * parallax, 0);
+    camera.position.set(
+      position.x + lean.x * 0.4 * parallax + Math.sin(clock * 0.21) * 0.05,
+      Math.max(0.5, position.y + lean.y * 0.22 * parallax + Math.sin(clock * 0.27) * 0.03),
+      position.z,
+    );
+    camera.lookAt(target);
+    // At the end of the hall the picture scrolls with the page, so the contact details keep their place under the screen.
+    const over = shot.kind === "slate" ? Math.max(0, scroll - shot.enter.at) : 0;
+    if (over !== camera.view?.offsetY) camera.setViewOffset(canvas.clientWidth, canvas.clientHeight, 0, over, canvas.clientWidth, canvas.clientHeight);
+    camera.updateMatrixWorld();
+    floor.position.z = camera.position.z - 40;
 
-    renderer.render(scene, camera);
-    if (first) {
+    // ---- opening
+    let power = 1;
+    if (!introDone && heroShot?.panel) {
+      if (!introStart && loaded) introStart = now;
+      const time = introStart ? (now - introStart) / 1000 : 0;
+      power = introStart ? (time < 0.35 ? (Math.sin(time * 90) > 0.1 ? 0.7 : 0.1) * (time / 0.35) : 0.75) : 0;
+      if (introStart) opener.play();
+      if (time > settings.countdown && (opener.playing || time > settings.countdown + 1.6)) {
+        introDone = true;
+        opener.restart();
+        heroShot.panel.show(opener);
+      } else leader.draw(Math.min(2.999, (time / settings.countdown) * 3), 3);
+    }
+    lensMaterial.uniforms.uLight.value = light;
+    lettersMaterial.uniforms.uOpacity.value += ((introStart || introDone ? 0.96 : 0) - lettersMaterial.uniforms.uOpacity.value) * (reducedMotion ? 1 : 1 - Math.exp(-delta * 3.2));
+
+    // ---- screens
+    for (const film of allFilms) film.wanted = false;
+    let brightest: Panel | null = null;
+    let best = Infinity;
+    const consider = (panel: Panel, ahead: number) => {
+      const score = Math.abs(ahead - focus);
+      if (ahead > 0.4 && score < best) [best, brightest] = [score, panel];
+    };
+    const reach = focus + 17;
+    // Screens switch on as you walk up to them.
+    const nearness = (ahead: number) => smooth(clamp01(1 - (ahead - focus - 1.5) / 7));
+    const want = (panel: Panel) => {
+      for (const picture of panel.showing) {
+        if (picture instanceof Film) {
+          picture.loadPoster();
+          picture.wanted = true;
+        }
+      }
+    };
+    for (const item of shots) {
+      if (!item.panel) continue;
+      const ahead = camera.position.z - item.panel.group.position.z;
+      const visible = ahead > -0.5 && ahead < reach + 8;
+      item.panel.group.visible = visible;
+      if (!visible) continue;
+      if (ahead > 0 && ahead < reach) want(item.panel);
+      const near = nearness(ahead);
+      // Below 1024 px the contact details take this place, so only the glow stays.
+      item.panel.presence = item.kind === "slate" && canvas.clientWidth < 1024 ? 0 : near;
+      item.panel.power = (item.kind === "hero" ? power : 1) * near;
+      item.panel.update(delta, reducedMotion);
+      consider(item.panel, ahead);
+    }
+    const row = shots.find((item) => item.kind === "timeline");
+    if (row) {
+      const ahead = camera.position.z - row.z;
+      const visible = ahead > -0.5 && ahead < reach + 4;
+      blade.visible = visible;
+      if (visible) {
+        const on = nearness(ahead);
+        bladeMaterial.uniforms.uOpacity.value = on;
+        drift += delta * speed * 0.16;
+        const progress = clamp01((scroll - row.top) / Math.max(1, row.bottom - row.top - viewport));
+        const offset = (reducedMotion ? 0.3 : progress) * clipsLength * 0.62 + drift;
+        for (const clip of clips) {
+          const x = wrap(clip.x - offset, clipsLength);
+          const { panel } = clip;
+          panel.group.position.set(x, clipHeight / 2 + 0.12, row.z);
+          const under = smooth(clamp01(1.25 - Math.abs(x) / (panel.size.x * 0.5 + 0.55)));
+          panel.power = (0.13 + under * 0.95) * on;
+          panel.presence = on;
+          panel.group.position.z = row.z + under * 0.25;
+          panel.group.visible = Math.abs(x) < 13;
+          if (!panel.group.visible) continue;
+          for (const picture of panel.showing) if (picture instanceof Film) picture.loadPoster();
+          if (Math.abs(x) < 4 && ahead < focus + 9) want(panel);
+          panel.update(delta, reducedMotion);
+          if (under > 0.5) consider(panel, ahead);
+        }
+      } else for (const clip of clips) clip.panel.group.visible = false;
+    }
+    const awake = !document.hidden && light > 0.03;
+    for (const film of allFilms) {
+      if (film.wanted && awake && introStart + Number(introDone) > 0) film.play();
+      else film.pause();
+    }
+    // Once the opening has settled, fetch the remaining posters so nothing pops in.
+    if (introDone && idleLoad < allFilms.length && countedFrames % 12 === 0) allFilms[idleLoad++].loadPoster();
+    // The film after the current one gets ready early.
+    const upcoming = shots[index + 1]?.panel?.picture;
+    if (introDone && awake && upcoming instanceof Film) upcoming.prepare();
+
+    // ---- light source for beams and dust
+    if (brightest) {
+      const panel = brightest as Panel;
+      const { uniforms } = dustMaterial;
+      uniforms.uMapA.value = panel.picture.texture;
+      uniforms.uInfoA.value = panel.picture.info;
+      uniforms.uOpacity.value = 0.5 * settings.haze * Math.min(1, panel.power);
+      point.copy(panel.group.position).project(camera);
+      centre.lerp(new Vector2(MathUtils.clamp(point.x * 0.5 + 0.5, -0.4, 1.4), MathUtils.clamp(point.y * 0.5 + 0.55, -0.4, 1.4)), first ? 1 : 1 - Math.exp(-delta * 5));
+      beamsMaterial.uniforms.uCentre.value.copy(centre);
+    }
+    uniformsCamera();
+
+    if (light < 0.004) {
+      renderer.setRenderTarget(null);
+      passMesh.material = lensMaterial;
+      renderer.render(passScene, lens);
+    } else {
+      // The floor sees the room upside down.
+      floor.visible = dust.visible = false;
+      mirror.projectionMatrix.copy(camera.projectionMatrix);
+      mirror.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+      mirror.matrixWorld.multiplyMatrices(flip, camera.matrixWorld);
+      mirror.matrixWorldInverse.copy(mirror.matrixWorld).invert();
+      renderer.setRenderTarget(mirrorTarget);
+      renderer.render(scene, mirror);
+      floor.visible = true;
+      dust.visible = dustCount > 0;
+      renderer.setRenderTarget(sceneTarget);
+      renderer.render(scene, camera);
+
+      const beam = (source: WebGLRenderTarget, into: WebGLRenderTarget, length: number, threshold: number) => {
+        passMesh.material = beamsMaterial;
+        beamsMaterial.uniforms.uSource.value = source.texture;
+        beamsMaterial.uniforms.uLength.value = length;
+        beamsMaterial.uniforms.uThreshold.value = threshold;
+        renderer.setRenderTarget(into);
+        renderer.render(passScene, lens);
+      };
+      beam(sceneTarget, beamsA, 0.72, 0.28);
+      beam(beamsA, beamsB, 0.14, -0.6);
+      renderer.setRenderTarget(null);
+      passMesh.material = lensMaterial;
+      renderer.render(passScene, lens);
+    }
+    if (first && (loaded || now > 6000)) {
       first = false;
       onReady();
     }
   };
+  const uniformsCamera = () => dustMaterial.uniforms.uCamera.value.copy(camera.position);
 
   const start = () => {
     cancelAnimationFrame(frame);
@@ -342,7 +610,7 @@ export function startStage({ canvas, projects, settings, theme, reducedMotion, o
   const onVisibility = () => {
     if (document.hidden) {
       cancelAnimationFrame(frame);
-      playVideos(false);
+      for (const film of allFilms) film.pause();
     } else start();
   };
   const onContextLost = (event: Event) => {
@@ -355,38 +623,28 @@ export function startStage({ canvas, projects, settings, theme, reducedMotion, o
   canvasObserver.observe(canvas);
   pageObserver.observe(document.body);
   window.addEventListener("pointermove", onPointerMove, { passive: true });
-  window.addEventListener("click", onClick);
+  window.addEventListener("scene:film", onCue);
   document.addEventListener("visibilitychange", onVisibility);
   canvas.addEventListener("webglcontextlost", onContextLost);
   canvas.addEventListener("webglcontextrestored", start);
   resize();
+  renderer.compile(scene, camera);
   if (!document.hidden) start();
 
   return () => {
-    disposed = true;
     cancelAnimationFrame(frame);
     canvasObserver.disconnect();
     pageObserver.disconnect();
     window.removeEventListener("pointermove", onPointerMove);
-    window.removeEventListener("click", onClick);
+    window.removeEventListener("scene:film", onCue);
     document.removeEventListener("visibilitychange", onVisibility);
     canvas.removeEventListener("webglcontextlost", onContextLost);
     canvas.removeEventListener("webglcontextrestored", start);
-    if (hitArea) hitArea.style.cursor = "";
-    for (const { element, texture } of videos) {
-      element.pause();
-      element.removeAttribute("src");
-      element.load();
-      texture.dispose();
-    }
-    posters.forEach((texture) => texture.dispose());
-    screens.forEach((screen) => screen.mesh.material.dispose());
-    geometry.dispose();
-    playhead.geometry.dispose();
-    playheadMaterial.dispose();
-    bars.geometry.dispose();
-    barMaterial.dispose();
-    bars.dispose();
+    allFilms.forEach((film) => film.dispose());
+    shots.forEach((shot) => shot.panel?.dispose());
+    clips.forEach((clip) => clip.panel.dispose());
+    for (const item of [headline.texture, leader.texture, slate.texture, emptySlate.texture, blank, mirrorTarget, sceneTarget, beamsA, beamsB, unit, floor.geometry,
+      dustGeometry, passMesh.geometry, lettersMaterial, floorMaterial, dustMaterial, bladeMaterial, beamsMaterial, lensMaterial]) item.dispose();
     renderer.dispose();
   };
 }

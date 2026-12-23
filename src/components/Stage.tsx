@@ -1,53 +1,50 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { projects, scene, theme } from "@/content";
-import { usePlayer } from "./Player";
+import { projects, scene, site, theme } from "@/content";
 
 /** The fixed 3D canvas behind the page. Three.js loads after the page is readable. */
 export function Stage() {
   const ref = useRef<HTMLCanvasElement>(null);
-  const { openProject } = usePlayer();
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas || !scene.enabled) return;
+    const root = document.documentElement;
+    const family = getComputedStyle(document.body).fontFamily;
     let stop: (() => void) | undefined;
     let cancelled = false;
+    root.dataset.scene = "loading";
 
-    import("@/scene/stage")
-      .then(({ startStage }) => {
+    // The headline is drawn into the scene, so its font has to be there first.
+    const font = Promise.race([
+      document.fonts.load(`600 100px ${family}`, site.hero.headline),
+      new Promise((resolve) => setTimeout(resolve, 2500)),
+    ]).catch(() => {});
+
+    Promise.all([import("@/scene/stage"), font])
+      .then(([{ startStage }]) => {
         if (cancelled) return;
         stop = startStage({
-          canvas,
-          projects,
-          settings: scene,
-          theme,
+          canvas, projects, site, settings: scene, theme, font: family,
           reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           onReady: () => {
-            document.documentElement.dataset.scene = "ready";
-            canvas.classList.remove("opacity-0");
+            root.dataset.scene = "ready";
           },
-          onSelect: openProject,
         });
       })
       .catch((error) => {
-        // No WebGL: the poster behind the hero stays visible instead.
+        // No WebGL: every section shows its posters instead.
+        delete root.dataset.scene;
         console.warn("3D scene unavailable:", error);
       });
 
     return () => {
       cancelled = true;
-      delete document.documentElement.dataset.scene;
+      delete root.dataset.scene;
       stop?.();
     };
-  }, [openProject]);
+  }, []);
 
-  return (
-    <canvas
-      ref={ref}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh w-full opacity-0 transition-opacity duration-700"
-    />
-  );
+  return <canvas ref={ref} aria-hidden="true" className="stage pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh w-full" />;
 }

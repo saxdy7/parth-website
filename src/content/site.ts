@@ -17,6 +17,7 @@ export const site: Site = {
   hero: {
     headline: "Cuts that keep people watching.",
     intro: "Performance reels, event films and product promos, edited for brands and creators.",
+    film: { video: "/media/hero.mp4", poster: "/media/hero.webp", aspect: 2.2 },
     showreel: {
       title: "Showreel 2026",
       video: "/media/showreel.mp4",
@@ -28,13 +29,14 @@ export const site: Site = {
 
   work: {
     title: "Selected work",
-    intro: "Open any clip to watch it with sound.",
+    watchLabel: "Watch",
+    listTitle: "Every film",
     allLabel: "Everything",
   },
 
   compare: {
     title: "Same shot, before and after",
-    intro: "Drag across the frame. Colour grade, grain, a dispersion effect and type, all added in the edit.",
+    intro: "Drag across the frame. The grade, grain, dispersion and type were all added in the edit.",
     before: {
       src: "/media/compare/before.jpg",
       alt: "Unedited photo of a person walking up a grassy hill under a large cloud",
@@ -54,26 +56,31 @@ export const site: Site = {
         name: "Reels and shorts",
         text: "Vertical edits for Instagram, TikTok and YouTube Shorts, built around the first two seconds.",
         includes: ["Hook and pacing", "Animated captions", "Sound design", "Speed ramps and match cuts"],
+        film: "fashion-walk",
       },
       {
         name: "Event films",
         text: "Aftermovies and recaps cut to the music, from fests and concerts to brand nights.",
         includes: ["Story from raw rushes", "Beat-matched editing", "Colour grade", "Vertical cutdowns"],
+        film: "concert-aftermovie",
       },
       {
         name: "Product and SaaS videos",
         text: "Motion design that shows what the software does without a screen recording.",
         includes: ["UI animation", "Feature callouts", "Kinetic type", "Voice-over sync"],
+        film: "claude-promo",
       },
       {
         name: "Long-form and podcasts",
         text: "Interviews, YouTube videos and podcasts, plus the short clips that promote them.",
         includes: ["Structure and trims", "B-roll", "Audio clean-up", "Clip packages"],
+        film: "surviving-ai",
       },
       {
         name: "Motion graphics",
         text: "Titles, transitions, tracked text and logo reveals made in After Effects.",
         includes: ["3D camera tracking", "Logo reveals", "Title packs", "Lower thirds"],
+        film: "saas-intro",
       },
     ],
   },
@@ -119,6 +126,7 @@ export const site: Site = {
         text: "A steady batch of vertical edits in one consistent style.",
         includes: ["4 to 8 reels or shorts", "Captions and hooks", "Custom sound design", "48 hours per edit"],
         featured: true,
+        film: "superbike-stunts",
       },
       {
         name: "Product video",

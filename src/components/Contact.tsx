@@ -42,26 +42,26 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" data-section="contact" className="relative flex min-h-dvh items-center py-24 md:py-32">
-      {/* Keeps the text readable over the green screens. */}
-      <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-bg/70 to-bg/70 md:bg-linear-to-r md:from-bg md:from-30% md:to-transparent md:to-60%" />
-      <div className="wrap relative grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
+    <section id="contact" data-section="contact" data-shot="slate" className="relative flex min-h-dvh items-center py-24 md:py-28">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-bg/90 to-transparent max-lg:hidden" />
+      <div className="wrap relative grid items-end gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-20">
         <div className="flex flex-col">
-          <h2 className="title text-[clamp(2.4rem,5.4vw,5rem)]">{title}</h2>
+          {/* On wide windows these words are on the empty screen in the hall. */}
+          <h2 className="slate-title title text-[clamp(2.6rem,5.4vw,5rem)]">{title}</h2>
           <p className="lead mt-5 max-w-[36ch] text-text/85">{intro}</p>
-          <ul className="mt-8 space-y-1 text-lg">
+          <ul className="mt-5 space-y-0.5 text-lg">
             <li><a className="inline-block py-1.5 underline decoration-line underline-offset-4 hover:decoration-accent" href={`mailto:${email}`}>{email}</a></li>
             {phone && <li><a className="inline-block py-1.5 underline decoration-line underline-offset-4 hover:decoration-accent" href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a></li>}
             {whatsapp && <li><a className="inline-block py-1.5 underline decoration-line underline-offset-4 hover:decoration-accent" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}
           </ul>
-          <ul className="mt-6 flex flex-wrap gap-x-6">
+          <ul className="mt-3 flex flex-wrap gap-x-6">
             {socials.map((social) => (
               <li key={social.href}><a className="inline-block py-2 text-text/80 hover:text-text" href={social.href} target="_blank" rel="noopener noreferrer">{social.label}</a></li>
             ))}
           </ul>
         </div>
 
-        <form onSubmit={submit} className="grid gap-5 rounded-card border border-line bg-surface p-5 sm:grid-cols-2 md:p-8">
+        <form onSubmit={submit} className="grid gap-5 rounded-card border border-line bg-bg/85 p-5 sm:grid-cols-2 md:p-8">
           <Field label="Your name"><input className="field" name="name" autoComplete="name" required maxLength={120} /></Field>
           <Field label="Email"><input className="field" name="email" type="email" autoComplete="email" required maxLength={200} /></Field>
           <Field label="Project type">

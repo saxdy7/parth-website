@@ -2,7 +2,7 @@
 
 Portfolio site for a video editor. Next.js 16, React 19, Three.js, Tailwind CSS 4.
 
-The 3D wall is built from your project list: every screen starts as a green screen and gets keyed into one of your videos. Change the projects and the 3D changes with them.
+The page is a walk through a dark screening hall. A film countdown opens it, then scrolling moves the camera past one screen after another. Your films are the only light in the hall, so changing the projects changes the whole look.
 
 ## Run it
 
@@ -22,7 +22,8 @@ The site ships with **placeholder content that belongs to Sandeep Mamidala**. Re
 - [ ] Name, contact details, socials and texts in `src/content/site.ts`
 - [ ] `url` in `src/content/site.ts` (used for share links, link previews and the sitemap)
 - [ ] Projects in `src/content/projects.ts`, and their files in `public/media/projects`
-- [ ] `public/media/showreel.mp4` and `showreel.webp`
+- [ ] `public/media/hero.mp4` and `hero.webp`: the silent film on the first screen, about 10 seconds and 2:1 wide
+- [ ] `public/media/showreel.mp4` and `showreel.webp`: the video behind "Play showreel"
 - [ ] `public/media/portrait.jpg` and `public/media/og.jpg` (link preview, 1200 x 630)
 - [ ] `public/media/compare/before.jpg` and `after.jpg` (same size, same framing)
 - [ ] Facts, packages and budgets in `src/content/site.ts`, so they are true for you
@@ -33,13 +34,14 @@ The site ships with **placeholder content that belongs to Sandeep Mamidala**. Re
 | --- | --- |
 | Any text, contact details, services, packages, tools | `src/content/site.ts` |
 | Order of sections, or hide one | `sections` in `src/content/site.ts` |
-| Projects and filters | `src/content/projects.ts` |
+| Projects, their order and filters | `src/content/projects.ts` |
 | Colours and corner radius | `src/content/theme.ts` |
-| The 3D: on or off, number of screens, speed, what it does behind each section | `src/content/scene.ts` |
+| The 3D: on or off, how many projects get their own screen, countdown, haze, reflections, light behind each section | `src/content/scene.ts` |
 | Font | `src/app/layout.tsx` |
 | Layout of a section | `src/components/<Section>.tsx` |
-| 3D shapes | `src/scene/formations.ts` |
-| Look of the screens (green, keying effect) | `src/scene/shaders.ts` |
+| Where the screens stand and how the camera moves | `src/scene/stage.ts` |
+| Look of the screens, floor and light beams | `src/scene/shaders.ts` |
+| The countdown and the lettering in the hall | `src/scene/lettering.ts` |
 
 If something is wrong, such as a missing video or a slug used twice, the site names the file and the entry to fix.
 
@@ -54,6 +56,8 @@ If something is wrong, such as a missing video or a slug used twice, the site na
    It writes the web video, a short silent loop and a poster to `public/media/projects`. `--poster` is the second used for the still image. `--start` and `--length` use only part of a video.
 
 2. Copy a block in `src/content/projects.ts` and change it. The `slug` must match the name from step 1.
+
+The first six projects get their own screen in the hall (`featured` in `src/content/scene.ts`). All of them are in the list after it. Bright or colourful films light the hall best.
 
 Each project also gets its own page at `/work/<slug>` with a link preview, so you can send a single video to a client.
 
@@ -81,8 +85,8 @@ Import the repository at [vercel.com/new](https://vercel.com/new). No settings a
 
 ## Good to know
 
-- Visitors who prefer reduced motion get a still scene. Without WebGL, the showreel poster is shown instead.
-- Phones get fewer screens and still images, to save battery and data.
+- Visitors who prefer reduced motion get a still hall without the countdown. Without WebGL, posters are shown instead.
+- Only the films near the camera play, and the resolution drops by itself on slower devices.
 - The 3D stops when the tab is in the background.
 
 ## Credits

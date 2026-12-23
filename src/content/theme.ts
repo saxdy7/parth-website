@@ -1,15 +1,15 @@
 import type { Theme } from "./types";
 
-// Change the accent and the buttons, links and 3D green screens all follow.
+// The page is neutral on purpose: the colour comes from the films.
 
 export const theme: Theme = {
   colors: {
-    background: "#0b0d0c",
-    surface: "#151917",
-    text: "#eef2ef",
-    muted: "#a3ada7",
-    accent: "#22c95e",
-    onAccent: "#04160a",
+    background: "#090a0b",
+    surface: "#141618",
+    text: "#f1f2f0",
+    muted: "#a7acae",
+    accent: "#f1f2f0",
+    onAccent: "#0d0f10",
   },
-  radius: 10,
+  radius: 6,
 };

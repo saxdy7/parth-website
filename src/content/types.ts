@@ -31,17 +31,31 @@ export type Site = {
   hero: {
     headline: string;
     intro: string;
+    /** Silent loop on the big screen of the opening. Wide films look best. */
+    film: { video: string; poster: string; aspect: number };
+    /** The longer cut with sound that the showreel button plays. */
     showreel: { title: string; video: string; poster: string; label: string };
     workLabel: string;
   };
-  work: { title: string; intro: string; allLabel: string };
+  work: {
+    title: string;
+    /** Button on every featured project. */
+    watchLabel: string;
+    /** Heading of the full list after the featured projects. */
+    listTitle: string;
+    allLabel: string;
+  };
   compare: {
     title: string;
     intro: string;
     before: { src: string; alt: string; label: string };
     after: { src: string; alt: string; label: string };
   };
-  services: { title: string; items: { name: string; text: string; includes: string[] }[] };
+  services: {
+    title: string;
+    /** film: slug of the project shown on the screen beside this service. */
+    items: { name: string; text: string; includes: string[]; film: string }[];
+  };
   process: { title: string; intro: string; steps: { name: string; text: string }[] };
   about: {
     title: string;
@@ -53,7 +67,8 @@ export type Site = {
   packages: {
     title: string;
     intro: string;
-    items: { name: string; text: string; includes: string[]; price?: string; featured?: boolean }[];
+    /** The featured package gets a picture: film is the slug of the project it comes from. */
+    items: { name: string; text: string; includes: string[]; price?: string; featured?: boolean; film?: string }[];
   };
   contact: {
     title: string;
@@ -96,7 +111,7 @@ export type Theme = {
     text: string;
     /** Secondary text. Keep it readable on the background. */
     muted: string;
-    /** Buttons, links, and the green screens in 3D. */
+    /** Main buttons and focus outlines. */
     accent: string;
     /** Text on top of the accent colour. */
     onAccent: string;
@@ -105,21 +120,28 @@ export type Theme = {
   radius: number;
 };
 
-export type Formation = "wall" | "drift" | "ring" | "helix" | "timeline" | "screens";
+/** 0 = dark, 1 = full brightness. Give two numbers to use another value on phones. */
+export type Light = number | { desktop: number; mobile: number };
 
 export type SceneSettings = {
   /** false turns the 3D off completely. */
   enabled: boolean;
-  /** Number of floating screens. Projects repeat to fill them. */
-  screens: number;
-  /** How many screens play video at once on desktop. 0 = still images only. */
-  liveVideos: number;
-  /** Speed of the idle movement. 1 = default, 0 = still. */
+  /** How many projects get their own screen on the walk. The rest are in the list after it. */
+  featured: number;
+  /** Seconds the 3, 2, 1 countdown takes when the page opens. 0 = start with the film. */
+  countdown: number;
+  /** Speed of dust, water and the slow camera sway. 1 = default, 0 = still. */
   speed: number;
-  /** How strongly the scene follows the pointer. 0 = off. */
+  /** How far the camera leans towards the pointer. 0 = off. */
   parallax: number;
-  /** Seconds the opening green screens take to turn into footage. */
-  introSeconds: number;
-  /** What the screens do behind each section. dim: 0 = full brightness, 1 = invisible. */
-  sections: Record<SectionId, { formation: Formation; dim: number; dimMobile?: number }>;
+  /** Smoke in the air: light around the screens and beams. 0 = clear, 1 = default. */
+  haze: number;
+  /** How strongly the wet floor mirrors the films. 0 = off, 1 = default. */
+  reflection: number;
+  /** Film grain. 0 = off. */
+  grain: number;
+  /** Number of dust particles. 0 = off. */
+  dust: number;
+  /** Brightness of the hall behind each section. */
+  light: Record<SectionId, Light>;
 };

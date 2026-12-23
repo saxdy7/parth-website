@@ -55,11 +55,11 @@
     padding-inline: clamp(1.25rem, 4vw, 3.5rem);
   }
   .title {
-    font-stretch: 118%;
-    font-weight: 650;
-    font-size: clamp(2rem, 4.4vw, 3.9rem);
-    line-height: 1.04;
-    letter-spacing: -0.03em;
+    font-stretch: 120%;
+    font-weight: 600;
+    font-size: clamp(2.2rem, 5vw, 4.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
     text-wrap: balance;
   }
   .lead {
@@ -79,7 +79,7 @@
     border-radius: 999px;
     font-weight: 600;
     white-space: nowrap;
-    transition: transform 0.25s var(--ease-out-soft), background-color 0.25s, border-color 0.25s;
+    transition: transform 0.25s var(--ease-out-soft), background-color 0.25s, border-color 0.25s, color 0.25s;
   }
   .button:active {
     transform: scale(0.97);
@@ -93,7 +93,8 @@
   }
   .button-line {
     border: 1px solid color-mix(in oklab, var(--text) 34%, transparent);
-    background: color-mix(in oklab, var(--bg) 60%, transparent);
+    background: color-mix(in oklab, var(--bg) 50%, transparent);
+    backdrop-filter: blur(10px);
   }
   .button-line:hover {
     border-color: var(--text);
@@ -114,34 +115,45 @@
     outline-offset: 0;
   }
 
-  /* Rows of clips with equal height, whatever their proportions. */
-  .clips {
-    --row: clamp(13rem, 25vw, 25rem);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2rem 1rem;
+  /* The hall. data-scene is set by Stage.tsx: "loading", then "ready"; it is missing without WebGL. */
+  .stage {
+    opacity: 0;
+    transition: opacity 0.9s;
   }
-  .clips::after {
-    content: "";
-    flex: 1e4 0 0;
+  html[data-scene="ready"] .stage {
+    opacity: 1;
   }
-  .clip {
-    flex: var(--aspect) 1 calc(var(--row) * var(--aspect));
-    max-width: calc(var(--row) * var(--aspect) * 1.5);
+  .scene-fallback {
+    animation: appear 0.6s 1.8s both;
   }
-  @media (max-width: 640px) {
-    .clips {
-      --row: 15.5rem;
-      gap: 1.5rem 0.75rem;
+  html[data-scene] .scene-fallback {
+    display: none;
+  }
+  @media (width >= 768px) and (min-aspect-ratio: 85/100) {
+    .hero-title {
+      transition: opacity 0.5s;
+    }
+    html[data-scene="ready"] .hero-title {
+      animation: none;
+      opacity: 0;
+    }
+  }
+  @media (width >= 1024px) {
+    html[data-scene="ready"] .slate-title {
+      opacity: 0;
     }
   }
 
-  .scene-fallback {
-    opacity: 0.35;
-    transition: opacity 0.7s;
+  .film-list li {
+    transition: opacity 0.35s;
   }
-  html[data-scene="ready"] .scene-fallback {
-    opacity: 0;
+  .film-list li[data-off] {
+    opacity: 0.22;
+  }
+  @media (hover: hover) {
+    .film-list:has(a:hover) li:not(:hover) {
+      opacity: 0.3;
+    }
   }
 
   .accordion::details-content {
@@ -198,6 +210,60 @@
       animation-timeline: view();
       animation-range: entry 0% entry 55%;
     }
+    /* The hero copy leaves while the camera moves into the screen. */
+    .hero {
+      view-timeline: --hero;
+    }
+    .hero-copy {
+      animation: leave linear both;
+      animation-timeline: --hero;
+      animation-range: contain 4% contain 42%;
+    }
+    /* The comparison opens up to the full window. */
+    .opens {
+      animation: open linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 100%;
+    }
+    .statement span {
+      animation: light-up linear both;
+      animation-timeline: view();
+      animation-range: entry 90% cover 42%;
+    }
+    .settles {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 70%;
+    }
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes open {
+  from {
+    clip-path: inset(9% 12% round var(--radius));
+  }
+  to {
+    clip-path: inset(0 0 round 0px);
+  }
+}
+@keyframes light-up {
+  from {
+    opacity: 0.14;
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.18);
   }
 }
 @keyframes rise {

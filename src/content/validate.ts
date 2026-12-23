@@ -1,7 +1,7 @@
 import "server-only";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { projects, site } from ".";
+import { projects, scene, site } from ".";
 
 /** Stops the build with a readable message when content points at something that isn't there. */
 export function validateContent() {
@@ -25,7 +25,16 @@ export function validateContent() {
   }
   if (!projects.length) problems.push("projects.ts: add at least one project");
 
+  const film = (slug: string | undefined, where: string) => {
+    if (slug && !slugs.has(slug)) problems.push(`${where}: there is no project with the slug "${slug}"`);
+  };
+  site.services.items.forEach((item) => film(item.film, `site.ts, services "${item.name}"`));
+  site.packages.items.forEach((item) => film(item.film, `site.ts, packages "${item.name}"`));
+  if (scene.featured < 1) problems.push("scene.ts, featured: use at least 1");
+
   file(site.ogImage, "site.ts, ogImage");
+  file(site.hero.film.video, "site.ts, hero.film");
+  file(site.hero.film.poster, "site.ts, hero.film");
   file(site.hero.showreel.video, "site.ts, hero.showreel");
   file(site.hero.showreel.poster, "site.ts, hero.showreel");
   file(site.compare.before.src, "site.ts, compare.before");
