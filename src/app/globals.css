@@ -57,12 +57,110 @@
     padding-inline: clamp(1.25rem, 4vw, 3.5rem);
   }
   .title {
-    font-stretch: 120%;
-    font-weight: 600;
-    font-size: clamp(2.2rem, 5vw, 4.75rem);
-    line-height: 0.98;
-    letter-spacing: -0.045em;
+    font-size: clamp(2.5rem, 5.6vw, 6rem);
     text-wrap: balance;
+  }
+  /* The loud voice of the page: heavy capitals. Words between *stars* get the sharp second typeface. */
+  .title,
+  .display {
+    font-stretch: 90%;
+    font-weight: 750;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    text-transform: uppercase;
+  }
+  .strong {
+    font-family: var(--font-serif), serif;
+    font-weight: 400;
+    font-stretch: normal;
+    letter-spacing: -0.035em;
+    color: var(--strong);
+  }
+  :is(.title, .display) .strong {
+    font-size: 1.04em;
+    line-height: 0.8;
+  }
+
+  /* Light parts of the page */
+  .paper {
+    --night: var(--bg);
+    --text: var(--ink);
+    --muted: #4a5052;
+    --surface: #c6caca;
+    --strong: var(--ink);
+    --cover: var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  /* Solid blocks run over the lines and leave the words behind: see Cover.tsx */
+  .cover {
+    position: relative;
+  }
+  .cover[data-cover="wait"] [data-word] {
+    opacity: 0;
+  }
+  .cover[data-cover="on"] [data-word] {
+    animation: appear 0.01s calc(var(--l) * 90ms + 0.46s) both;
+  }
+  .cover-blocks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .cover-blocks > i {
+    position: absolute;
+    background: var(--cover);
+    animation: cover 1.15s calc(var(--l) * 90ms) both;
+  }
+  .uncover::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    background: var(--cover);
+    clip-path: ellipse(130% 0% at 50% 0%);
+  }
+  .uncover[data-uncover="wait"]::after {
+    clip-path: none;
+  }
+  .uncover[data-uncover="on"]::after {
+    clip-path: ellipse(130% 0% at 50% 100%);
+    animation: uncover 0.95s var(--ease-curtain) both;
+  }
+  .uncover[data-uncover="on"] > img {
+    animation: settle 1.5s var(--ease-out-soft) both;
+  }
+
+  /* Handwriting: see Script.tsx */
+  .script {
+    display: block;
+    width: max-content;
+    line-height: 0;
+    pointer-events: none;
+    color: var(--accent);
+  }
+  .script svg {
+    display: block;
+    width: auto;
+    overflow: visible;
+  }
+  .script text {
+    font-family: var(--font-script), cursive;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-linejoin: round;
+  }
+  .script path {
+    fill: none;
+    stroke: #fff;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 1.2;
+    stroke-dashoffset: 1.05;
+    opacity: 0;
+  }
+  .script svg[data-on] path {
+    animation: write 1s linear both;
   }
   .lead {
     max-width: 48ch;
@@ -83,6 +181,11 @@
     white-space: nowrap;
     transition: transform 0.25s var(--ease-out-soft), background-color 0.25s, border-color 0.25s, color 0.25s;
   }
+  @media (width < 400px) {
+    .button {
+      padding-inline: 1.1rem;
+    }
+  }
   .button:active {
     transform: scale(0.97);
   }
@@ -95,8 +198,6 @@
   }
   .button-line {
     border: 1px solid color-mix(in oklab, var(--text) 34%, transparent);
-    background: color-mix(in oklab, var(--bg) 50%, transparent);
-    backdrop-filter: blur(10px);
   }
   .button-line:hover {
     border-color: var(--text);
@@ -127,10 +228,7 @@
     inset: 100% auto auto 0;
   }
   :is(.menu, .foot) .roll > span::after {
-    color: var(--roll, var(--accent));
-  }
-  .foot {
-    --roll: var(--on-accent);
+    color: var(--accent);
   }
   .rolls:focus-visible .roll > span {
     transform: translateY(-100%);
@@ -147,19 +245,6 @@
     color: var(--text);
     transition: color 0.5s;
   }
-  /* Keeps the name readable when pictures pass under it. */
-  .bar::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 -2.5rem;
-    z-index: -1;
-    background: linear-gradient(color-mix(in oklab, var(--bg) 94%, transparent) 35%, transparent);
-    opacity: 0;
-    transition: opacity 0.4s;
-  }
-  .bar[data-over="dark"]::before {
-    opacity: 1;
-  }
   .bar a,
   .bar button {
     pointer-events: auto;
@@ -172,12 +257,31 @@
   .bar[data-leaving] {
     transition-delay: 0.75s;
   }
+  .bar[data-accent] .button-solid {
+    background: var(--bg);
+    color: var(--text);
+  }
   .bar-name,
   .bar-button {
     transition: transform 0.6s var(--ease-curtain), background-color 0.4s, border-color 0.4s;
   }
   .bar-name {
+    position: relative;
     transform-origin: 0 50%;
+  }
+  /* A solid plate keeps the name readable when pictures pass under it. */
+  .bar-name::before {
+    content: "";
+    position: absolute;
+    inset: -0.5rem -0.75rem;
+    z-index: -1;
+    border-radius: var(--radius);
+    background: var(--bg);
+    clip-path: inset(0 100% 0 0 round var(--radius));
+    transition: clip-path 0.5s var(--ease-curtain);
+  }
+  .bar[data-over="dark"] .bar-name::before {
+    clip-path: inset(0 0 0 0 round var(--radius));
   }
   .bar[data-small] .bar-name {
     transform: scale(0.88);
@@ -295,24 +399,56 @@
     transition: clip-path 0.65s var(--ease-curtain), transform 0.8s cubic-bezier(0.3, 1.5, 0.5, 1);
     transition-delay: calc(360ms + var(--i) * 65ms);
   }
-  .menu-small {
+  /* Small texts are uncovered by a block. */
+  .menu-small > .roll {
     clip-path: inset(0 100% 0 0);
-    transition: clip-path 0.35s var(--ease-curtain);
+    transition: clip-path 0.3s var(--ease-curtain);
   }
-  .menu[data-open] .menu-small {
-    clip-path: inset(0);
-    transition: clip-path 0.7s var(--ease-curtain) calc(760ms + var(--i) * 80ms);
+  .menu[data-open] .menu-small > .roll {
+    clip-path: inset(0 -1em 0 0);
+    transition: clip-path 0.01s calc(1.1s + var(--i) * 70ms);
+  }
+  .menu-small::after {
+    content: "";
+    position: absolute;
+    inset: 0.55rem 0;
+    background: var(--accent);
+    clip-path: inset(0 100% 0 0);
+  }
+  .menu[data-open] .menu-small::after {
+    animation: cover 0.95s calc(0.7s + var(--i) * 70ms) both;
+  }
+  /* The page you are on: greyed out, with a wavy line through it. */
+  .menu a[aria-current] > .roll {
+    opacity: 0.45;
+  }
+  .menu-here {
+    position: absolute;
+    left: -3%;
+    top: 34%;
+    width: 106%;
+    height: 34%;
+    overflow: visible;
+  }
+  .menu-here path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 4px;
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .menu[data-open] .menu-here path {
+    animation: line-through 0.7s var(--ease-curtain) 0.95s forwards;
   }
 
   /* The loading screen */
-  .loader text {
+  .loader-letters {
     font-family: var(--font-sans);
     font-size: clamp(9rem, 24vw, 21rem);
     font-weight: 700;
     font-stretch: 125%;
-  }
-  .loader-hole {
-    display: none;
   }
   .loader-lines {
     fill: transparent;
@@ -321,14 +457,8 @@
     stroke-dasharray: 2600;
     animation: draw 1.7s cubic-bezier(0.5, 0, 0.2, 1) infinite alternate both;
   }
-  .loader[data-state="opening"] {
+  .loader:is([data-state="opening"], [data-state="closing"]) {
     pointer-events: none;
-  }
-  .loader[data-state="opening"] .loader-hole {
-    display: block;
-  }
-  .loader[data-state="opening"] .loader-lines {
-    display: none;
   }
   /* If the script never runs, the page still opens. */
   .loader[data-state="drawing"] {
@@ -336,12 +466,6 @@
   }
 
   /* Cards that play: the film rises over the still. */
-  .card {
-    transition: opacity 0.35s;
-  }
-  .card[data-off] {
-    opacity: 0.22;
-  }
   .card-film {
     clip-path: ellipse(130% 0% at 50% 100%);
     transition: clip-path 0.6s var(--ease-curtain);
@@ -371,29 +495,248 @@
     }
   }
 
+  /* The footer: the accent colour rises in a curve, the panel lies on it. */
   .foot {
-    clip-path: ellipse(120% 100% at 50% 100%);
+    padding: 5.5rem 0.85rem 0.85rem;
+    background: var(--accent);
+  }
+  .foot::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 calc(100% - 1px);
+    height: 7vw;
+    background: var(--accent);
+    clip-path: ellipse(62% 100% at 50% 100%);
+    pointer-events: none;
+  }
+  /* The light part ends in a curve, the dark page shows behind it. */
+  .reels-edge {
+    clip-path: ellipse(125% 100% at 50% 0%);
+  }
+  .foot-tab {
+    position: absolute;
+    left: 50%;
+    top: calc(5.5rem - 2.6rem + 1px);
+    width: min(24rem, 62vw);
+    height: 2.6rem;
+    translate: -50% 0;
+    color: var(--surface);
+  }
+  .foot-note {
+    position: absolute;
+    bottom: -1px;
+    z-index: 20;
+    padding: 0.5rem 1.1rem 0.1rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .foot-note-left {
+    left: -1px;
+    padding-left: 0.4rem;
+    border-top-right-radius: var(--radius);
+  }
+  .foot-note-right {
+    right: -1px;
+    padding-right: 0.4rem;
+    border-top-left-radius: var(--radius);
+  }
+  .side-raw {
+    filter: grayscale(0.75) contrast(0.72) brightness(1.14);
+  }
+
+  /* /work: the list, the clock and the frame around the sound */
+  .film-row {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 3fr) 6rem;
+    align-items: center;
+    gap: 0 2rem;
+    padding: 0.55rem max(clamp(1.25rem, 4vw, 3.5rem), calc((100vw - 88rem) / 2 + 3.5rem));
+  }
+  .film-row:focus-visible {
+    background: var(--accent);
+    color: var(--on-accent);
+    outline-offset: -3px;
+  }
+  .film-follow {
+    position: relative;
+    width: clamp(12rem, 17vw, 19rem);
+    aspect-ratio: 4 / 5;
+    margin: 0.75rem 0 0 1.5rem;
+    overflow: hidden;
+    border-radius: var(--radius);
+    clip-path: ellipse(130% 0% at 50% 0%);
+    transition: clip-path 0.45s var(--ease-curtain);
+  }
+  .film-follow[data-on] {
+    clip-path: ellipse(130% 140% at 50% 0%);
+  }
+  .film-follow-one {
+    position: absolute;
+    inset: 0;
+    clip-path: ellipse(130% 0% at 50% 100%);
+    transition: clip-path 0s 0.45s;
+  }
+  .film-follow-one[data-on] {
+    z-index: 1;
+    clip-path: ellipse(130% 140% at 50% 100%);
+    transition: clip-path 0.45s var(--ease-curtain);
+  }
+  .clock {
+    display: flex;
+    justify-content: center;
+    gap: 0.14em;
+    font-size: clamp(3.4rem, 17vw, 23rem);
+    font-variant-numeric: tabular-nums;
+  }
+  .clock-unit {
+    margin-left: 0.03em;
+    color: color-mix(in oklab, var(--text) 26%, var(--bg));
+  }
+  .course {
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius);
+  }
+  .title-rise {
+    animation: title-rise 1s var(--ease-curtain) 0.35s both;
+  }
+  body:has(.loader[data-state="drawing"]) .title-rise,
+  body:has(.loader[data-state="drawing"]) .script path {
+    animation-play-state: paused;
+  }
+  @media (width < 768px) {
+    .clock {
+      flex-direction: column;
+      gap: 0.04em;
+      font-size: min(38vw, 19dvh);
+      line-height: 0.82;
+    }
+    .reels-edge {
+      clip-path: ellipse(210% 100% at 50% 0%);
+    }
+    .foot-tab {
+      display: none;
+    }
+    .film-row {
+      grid-template-columns: 4rem minmax(0, 1fr) auto;
+      gap: 0.1rem 1rem;
+      padding-block: 0.6rem;
+    }
+    .film-row > :first-child {
+      grid-row: 1 / span 2;
+    }
+  }
+  @media (hover: hover) {
+    .film-row:hover {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
   }
   .foot-person {
     filter: saturate(1.15) contrast(1.12);
   }
+  /* The form: large answers on a line */
   .field {
     width: 100%;
-    min-height: 3rem;
-    padding: 0.75rem 0.9rem;
-    border: 1px solid color-mix(in oklab, var(--text) 38%, transparent);
-    border-radius: var(--radius);
-    background: color-mix(in oklab, var(--bg) 70%, var(--surface));
+    min-height: 3.25rem;
+    padding: 0.5rem 0;
+    border: 0;
+    border-bottom: 1.5px solid color-mix(in oklab, var(--text) 45%, transparent);
+    border-radius: 0;
+    background: transparent;
     color: var(--text);
+    font-size: clamp(1.25rem, 1.7vw, 1.6rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    transition: border-color 0.3s;
+  }
+  .field:hover {
+    border-color: var(--text);
+  }
+  .field:focus-visible {
+    border-color: var(--accent);
+    outline: 1.5px solid var(--accent);
+    outline-offset: 0;
+    outline-width: 0;
+    box-shadow: 0 1.5px var(--accent);
+  }
+  select.field > option {
+    background: var(--surface);
+    font-size: 1rem;
   }
   .field::placeholder {
     color: var(--muted);
   }
-  .field:focus-visible {
-    outline-offset: 0;
+
+  /* The featured films: lines of the title slide out of their own edge. */
+  .display:has(> .showcase-title) {
+    font-size: var(--fit-phone);
+    line-height: 0.86;
+  }
+  @media (width >= 768px) {
+    .display:has(> .showcase-title) {
+      font-size: var(--fit);
+    }
+  }
+  .slide-line {
+    display: block;
+    overflow: clip;
+    overflow-clip-margin: 0.04em;
+    white-space: nowrap;
+  }
+  .slide-line > span {
+    display: block;
+    transform: translateY(106%);
+    transition: transform 0.7s var(--ease-curtain);
+  }
+  .slide-facts {
+    opacity: 0;
+    transform: translateY(1rem);
+    transition: opacity 0.35s, transform 0.5s var(--ease-out-soft), background-color 0.25s;
+  }
+  [data-on] .slide-line > span {
+    transform: none;
+    transition: transform 1s var(--ease-out-soft) calc(80ms + var(--i) * 90ms);
+  }
+  [data-on] .slide-facts {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.5s 0.35s, transform 0.9s var(--ease-out-soft) 0.35s, background-color 0.25s;
   }
 
-  /* The hall. data-scene is set by Stage.tsx: "loading", then "ready"; it is missing without WebGL. */
+  /* The steps of a project: the current one is loud and opens its text. */
+  .stage-row {
+    color: color-mix(in oklab, var(--text) 32%, var(--bg));
+    transition: color 0.5s;
+  }
+  .stage-row[data-open] {
+    color: var(--text);
+  }
+  .stage-row[data-open] h3 {
+    color: var(--accent);
+  }
+  .stage-row h3 {
+    transition: color 0.5s;
+  }
+  .stage-text {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.7s var(--ease-out-soft), opacity 0.35s;
+  }
+  .stage-text > p {
+    min-height: 0;
+    overflow: hidden;
+    padding-block: 0;
+  }
+  .stage-row[data-open] .stage-text {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: grid-template-rows 0.7s var(--ease-out-soft), opacity 0.5s 0.15s;
+  }
+
+  /* The 3D opening. data-scene is set by Stage.tsx: "loading", then "ready"; it is missing without WebGL. */
   .stage {
     opacity: 0;
   }
@@ -409,24 +752,6 @@
   html[data-scene="off"] .hero-light {
     height: 100%;
   }
-  .hero-line {
-    opacity: 0;
-  }
-  @media (width >= 1024px) {
-    html[data-scene="ready"] .slate-title {
-      opacity: 0;
-    }
-  }
-
-  .accordion::details-content {
-    height: 0;
-    overflow: clip;
-    transition: height 0.45s var(--ease-out-soft), content-visibility 0.45s allow-discrete;
-  }
-  .accordion[open]::details-content {
-    height: auto;
-  }
-
   .player {
     margin: auto;
     background: transparent;
@@ -458,9 +783,12 @@
 
 :root {
   interpolate-size: allow-keywords;
+  --ink: var(--bg);
+  --strong: var(--accent);
+  --cover: var(--accent);
 }
 
-/* Hero text rises in once; sections fade in as they are reached. */
+/* Hero text rises in once; the comparison opens up while it is reached. */
 @media (prefers-reduced-motion: no-preference) {
   .rise {
     animation: rise 0.9s var(--ease-out-soft) both;
@@ -470,12 +798,7 @@
     animation-play-state: paused;
   }
   @supports (animation-timeline: view()) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
-    }
-    /* The hero copy leaves while the camera moves into the screen. */
+    /* The hero copy leaves while the picture steps back. */
     .hero {
       view-timeline: --hero;
     }
@@ -484,72 +807,66 @@
       animation-timeline: --hero;
       animation-range: contain 0% contain 9%;
     }
-    .hero-line {
-      animation: line linear both;
-      animation-timeline: --hero;
-      animation-range: contain 28% contain 74%;
-    }
-    /* A playhead passes and leaves the words behind. */
-    .scrub {
-      position: relative;
-      animation: scrub linear both;
-      animation-timeline: view();
-      animation-range: entry 60% cover 34%;
-    }
-    .scrub::after {
-      content: "";
-      position: absolute;
-      inset-block: 0;
-      left: 0;
-      width: 0.09em;
-      background: var(--accent);
-      animation: playhead linear both;
-      animation-timeline: view();
-      animation-range: entry 60% cover 34%;
-    }
     /* The comparison opens up to the full window. */
     .opens {
       animation: open linear both;
       animation-timeline: view();
       animation-range: entry 10% entry 100%;
     }
-    .statement span {
-      animation: light-up linear both;
-      animation-timeline: view();
-      animation-range: entry 90% cover 42%;
-    }
-    .settles {
-      animation: settle linear both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 70%;
-    }
   }
 }
-@keyframes scrub {
+/* First half: the block grows from the left. Second half: it leaves to the right. */
+@keyframes cover {
   from {
-    clip-path: inset(-0.1em 100% -0.2em 0);
+    clip-path: inset(0 100% 0 0);
+    animation-timing-function: cubic-bezier(0.65, 0.05, 0.1, 1);
+  }
+  42% {
+    clip-path: inset(0);
+    animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
   }
   to {
-    clip-path: inset(-0.1em -0.1em -0.2em 0);
+    clip-path: inset(0 0 0 100%);
   }
 }
-@keyframes playhead {
-  98% {
-    opacity: 1;
-  }
-  to {
-    left: 100%;
+@keyframes appear {
+  from {
     opacity: 0;
   }
 }
-@keyframes line {
-  0%,
-  100% {
+@keyframes uncover {
+  from {
+    clip-path: ellipse(130% 140% at 50% 100%);
+  }
+  to {
+    clip-path: ellipse(130% 0% at 50% 100%);
+  }
+}
+@keyframes write {
+  from {
+    stroke-dashoffset: 1.05;
     opacity: 0;
   }
-  35%,
-  75% {
+  1% {
     opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes line-through {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes title-rise {
+  from {
+    clip-path: inset(0 -5% 100% -5%);
+    transform: translateY(0.25em);
+  }
+  to {
+    clip-path: inset(-10% -5% -10% -5%);
   }
 }
 @keyframes draw {
@@ -575,11 +892,6 @@
   }
   to {
     clip-path: inset(0 0 round 0px);
-  }
-}
-@keyframes light-up {
-  from {
-    opacity: 0.14;
   }
 }
 @keyframes settle {

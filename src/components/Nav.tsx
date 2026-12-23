@@ -2,19 +2,21 @@
 
 import Image from "next/image";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { projects, site } from "@/content";
 import { Roll } from "./Roll";
 
-const links = site.menu.filter((link) => site.sections.includes(link.section));
+const links = site.menu;
 const filmOf = (slug: string) => projects.find((project) => project.slug === slug) ?? projects[0];
 
 export function Nav() {
   const [open, setOpen] = useState(false);
-  /** true while the bar is over the light opening picture */
-  const [light, setLight] = useState(true);
+  /** true while the bar is over a light part of the page */
+  const [light, setLight] = useState<false | "paper" | "accent">(false);
   const [leaving, setLeaving] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const onHome = usePathname() === "/";
 
   useEffect(() => {
     if (!leaving) return;
@@ -23,10 +25,16 @@ export function Nav() {
   }, [leaving]);
 
   useEffect(() => {
-    const zone = document.querySelector("[data-light]");
-    if (!zone) return;
-    const observer = new IntersectionObserver(([entry]) => setLight(entry.isIntersecting), { rootMargin: "-36px 0px -95% 0px" });
-    observer.observe(zone);
+    const over = new Set<Element>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) over[isIntersecting ? "add" : "delete"](target);
+        const zone = [...over].at(-1) as HTMLElement | undefined;
+        setLight(!zone ? false : zone.dataset.light === "accent" ? "accent" : "paper");
+      },
+      { rootMargin: "-36px 0px -95% 0px" },
+    );
+    document.querySelectorAll("[data-light]").forEach((zone) => observer.observe(zone));
     return () => observer.disconnect();
   }, []);
 
@@ -53,15 +61,15 @@ export function Nav() {
 
   return (
     <>
-      <header className="bar fixed inset-x-0 top-0 z-40" data-over={open ? "menu" : light ? "light" : "dark"} data-small={!light || undefined} data-leaving={leaving || undefined}>
+      <header className="bar fixed inset-x-0 top-0 z-40" data-over={open ? "menu" : light ? "light" : "dark"} data-accent={light === "accent" || undefined} data-small={light !== "paper" || undefined} data-leaving={leaving || undefined}>
         <div className="flex h-18 items-center justify-between gap-6 px-[clamp(1.25rem,2.4vw,2.5rem)]">
-          <a href="#hero" onClick={() => open && close(false)} className="bar-name text-[1.0625rem] font-bold leading-[0.95] tracking-[-0.03em]">
+          <a href={onHome ? "#hero" : "/"} onClick={() => open && close(false)} className="bar-name text-[1.0625rem] font-bold leading-[0.95] tracking-[-0.03em]">
             {site.name.split(" ").map((word, index) => (
               <span key={index} className={`block ${index ? "[font-stretch:125%]" : "font-medium [font-stretch:75%]"}`}>{word}</span>
             ))}
           </a>
           <div className="flex items-center gap-2">
-            <a href="#contact" onClick={() => open && close(false)} className="rolls button button-solid bar-button px-4 text-[0.9375rem] sm:px-5">
+            <a href={onHome ? "#contact" : "/#contact"} onClick={() => open && close(false)} className="rolls button button-solid bar-button px-4 text-[0.9375rem] sm:px-5">
               <Roll>{site.contactLabel}</Roll>
             </a>
             <button
@@ -86,7 +94,9 @@ export function Nav() {
 
 /** A curtain with a curved hem. The film that belongs to the pointed-at link gets its colour back and plays. */
 function Menu({ open, onLeave }: { open: boolean; onLeave: () => void }) {
-  const [active, setActive] = useState(0);
+  const path = usePathname();
+  const here = links.findIndex((link) => link.href === path);
+  const [active, setActive] = useState(-1);
   const pointer = useMotionValue(0);
   const drift = useSpring(pointer, { stiffness: 60, damping: 18 });
   const down = useTransform(drift, (value) => value * 34);
@@ -105,22 +115,29 @@ function Menu({ open, onLeave }: { open: boolean; onLeave: () => void }) {
           {[0, 1].map((column) => (
             <motion.div key={column} style={{ y: column ? up : down }} className="grid min-h-0 auto-rows-fr gap-5 lg:gap-7">
               {links.map((link, index) =>
-                index % 2 === column ? <MenuFilm key={link.section} slug={link.film} index={index} active={open && index === active} /> : null,
+                index % 2 === column ? <MenuFilm key={link.href} slug={link.film} index={index} active={open && index === (active < 0 ? Math.max(0, here) : active)} /> : null,
               )}
             </motion.div>
           ))}
         </div>
         <ul className="flex flex-col justify-center md:items-center">
           {links.map((link, index) => (
-            <li key={link.section} className="menu-link" style={{ "--i": index } as React.CSSProperties}>
+            <li key={link.href} className="menu-link" style={{ "--i": index } as React.CSSProperties}>
               <a
-                href={`#${link.section}`}
-                className="rolls block py-[0.03em] text-[clamp(2.6rem,min(6.2vw,10.5dvh),6.5rem)] font-bold uppercase leading-[0.98] tracking-[-0.045em] [font-stretch:88%]"
+                href={path === "/" && link.href.startsWith("/#") ? link.href.slice(1) : link.href}
+                aria-current={index === here ? "page" : undefined}
+                className="rolls display relative block py-[0.03em] text-[clamp(3.2rem,min(6.6vw,13dvh),7.5rem)]"
                 onPointerEnter={() => setActive(index)}
                 onFocus={() => setActive(index)}
-                onClick={onLeave}
+                // Another page comes with its own curtain, so the menu stays until that one is closed.
+                onClick={() => (link.href.startsWith("/#") && path === "/") || index === here ? onLeave() : undefined}
               >
                 <Roll>{link.label}</Roll>
+                {index === here && (
+                  <svg aria-hidden="true" viewBox="0 0 300 40" preserveAspectRatio="none" className="menu-here">
+                    <path pathLength={1} d="M2 24C20 8 34 34 52 20S82 12 96 22s26 8 44-2 28 14 48 4 26-12 46 0 34 6 64-6" />
+                  </svg>
+                )}
               </a>
             </li>
           ))}
@@ -131,7 +148,7 @@ function Menu({ open, onLeave }: { open: boolean; onLeave: () => void }) {
               key={item.href}
               href={item.href}
               {...(item.href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
-              className="menu-small rolls py-2 font-medium"
+              className="menu-small rolls relative py-2 font-medium"
               style={{ "--i": index } as React.CSSProperties}
             >
               <Roll>{item.label}</Roll>

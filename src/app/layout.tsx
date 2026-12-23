@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Mona_Sans } from "next/font/google";
+import { Mona_Sans, Nothing_You_Could_Do, Viaoda_Libre } from "next/font/google";
 import type { CSSProperties } from "react";
+import { Curtain } from "@/components/Curtain";
 import { site, theme } from "@/content";
 import { validateContent } from "@/content/validate";
 import "./globals.css";
 
 const mona = Mona_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--font-mona", display: "swap" });
+const serif = Viaoda_Libre({ subsets: ["latin"], weight: "400", variable: "--font-serif", display: "swap" });
+const script = Nothing_You_Could_Do({ subsets: ["latin"], weight: "400", variable: "--font-script", display: "swap", preload: false });
 
 validateContent();
 
@@ -34,8 +37,11 @@ const variables = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={mona.variable} style={variables}>
-      <body>{children}</body>
+    <html lang="en" className={`${mona.variable} ${serif.variable} ${script.variable}`} style={variables}>
+      <body>
+        <Curtain />
+        {children}
+      </body>
     </html>
   );
 }

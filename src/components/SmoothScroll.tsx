@@ -6,10 +6,10 @@ import { useEffect } from "react";
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ lerp: 0.11, anchors: { offset: -72 }, autoRaf: true });
+    const lenis = new Lenis({ lerp: 0.11, anchors: true, autoRaf: true });
     const pause = () => lenis.stop();
     const resume = () => lenis.start();
-    if (document.documentElement.dataset.loader) pause();
+    if (document.documentElement.dataset.loader || document.querySelector(".loader")) pause();
     const stops = ["player:open", "menu:open"];
     const starts = ["player:close", "menu:close", "loader:open"];
     stops.forEach((name) => window.addEventListener(name, pause));

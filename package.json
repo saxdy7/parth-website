@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "add-video": "node scripts/add-video.mjs",
+    "waveform": "node scripts/waveform.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

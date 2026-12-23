@@ -11,20 +11,19 @@ export const site: Site = {
     "Video editor and motion designer. Performance reels, event films, spec ads and SaaS promos for brands and creators.",
   ogImage: "/media/og.jpg",
 
-  sections: ["hero", "work", "compare", "services", "process", "about", "reels", "packages", "contact"],
+  sections: ["hero", "about", "sides", "compare", "work", "services", "process", "packages", "tools", "reels", "contact"],
   contactLabel: "Start a project",
 
   menu: [
-    { section: "work", label: "Work", film: "cultural-fest" },
-    { section: "services", label: "Services", film: "superbike-stunts" },
-    { section: "process", label: "Process", film: "saas-intro" },
-    { section: "about", label: "About", film: "concert-aftermovie" },
-    { section: "packages", label: "Packages", film: "fashion-walk" },
-    { section: "contact", label: "Contact", film: "car-drift" },
+    { href: "/", label: "Home", film: "cultural-fest" },
+    { href: "/work", label: "Films", film: "concert-aftermovie" },
+    { href: "/#services", label: "Services", film: "superbike-stunts" },
+    { href: "/#about", label: "About", film: "fashion-walk" },
   ],
+  signature: "Sandeep",
 
   hero: {
-    headline: ["Cuts that keep", "people watching."],
+    headline: ["Cuts that *keep*", "people *watching*"],
     intro: "Performance reels, event films and product promos, edited for brands and creators.",
     portrait: {
       src: "/media/portrait-cutout.webp",
@@ -35,7 +34,7 @@ export const site: Site = {
       phone: { height: 0.6, bottom: 0.3 },
       headphones: { at: [0.552, 0.688], size: 0.145, turn: [4, 50, -4], band: 1.98, head: [0.95, 1.75, 1.2] },
     },
-    line: "Raw footage in. Finished films out.",
+    rows: ["Raw footage in", "Finished films out"],
     film: { video: "/media/hero.mp4", poster: "/media/hero.webp", aspect: 2.2 },
     showreel: {
       title: "Showreel 2026",
@@ -49,12 +48,12 @@ export const site: Site = {
   work: {
     title: "Selected work",
     watchLabel: "Watch",
-    listTitle: "Every film",
-    allLabel: "Everything",
+    listTitle: "Pick a *film*",
+    allLabel: "All films",
   },
 
   compare: {
-    title: "Same shot, before and after",
+    title: "Same shot, before and *after*",
     intro: "Drag across the frame. The grade, grain, dispersion and type were all added in the edit.",
     before: {
       src: "/media/compare/before.jpg",
@@ -69,7 +68,7 @@ export const site: Site = {
   },
 
   services: {
-    title: "What I can take on",
+    title: "What I can *take on*",
     items: [
       {
         name: "Reels and shorts",
@@ -105,8 +104,8 @@ export const site: Site = {
   },
 
   process: {
-    title: "How a project runs",
-    intro: "Four stages on one timeline. You see the video after the second one.",
+    title: "How a project *runs*",
+    film: "cultural-fest",
     steps: [
       { name: "Brief", text: "You send footage, references and the goal. I come back with questions and a plan." },
       { name: "First cut", text: "Story, pacing and music. Usually with you within 24 to 48 hours." },
@@ -116,7 +115,7 @@ export const site: Site = {
   },
 
   about: {
-    title: "I turn raw footage into stories people finish.",
+    title: "I turn raw footage into *stories* people watch to the *end*.",
     paragraphs: [
       "I am a freelance video editor and motion designer from Telangana, India, working remotely with clients everywhere.",
       "Most weeks I am cutting reels for brands, event films from campus shows, and product promos built in After Effects and Remotion.",
@@ -127,7 +126,20 @@ export const site: Site = {
       { value: "24-48h", label: "to a first cut" },
       { value: "4K", label: "master delivery" },
     ],
-    tools: [
+    films: ["studio-reel", "concert-aftermovie", "fashion-walk", "superbike-stunts", "cultural-fest", "car-drift"],
+  },
+
+  sides: {
+    raw: { title: "Raw *footage*", text: "What happens between your upload and the first cut.", href: "/#process" },
+    finished: { title: "Finished *films*", text: "Every edit in one list, with sound.", href: "/work" },
+    word: "cut",
+  },
+
+  tools: {
+    title: "Tools I *cut* with",
+    intro: "Edits in Premiere Pro, motion in After Effects, colour in DaVinci Resolve.",
+    word: "Edit",
+    items: [
       { name: "Premiere Pro", logo: "/media/tools/premiere-pro.svg" },
       { name: "After Effects", logo: "/media/tools/after-effects.svg" },
       { name: "DaVinci Resolve", logo: "/media/tools/davinci-resolve.svg" },
@@ -137,20 +149,20 @@ export const site: Site = {
   },
 
   reels: {
-    title: "Made for the phone",
+    title: "Made for the *phone*",
     intro: "Vertical edits, pulled out like a hand of cards. Pick one to watch it with sound.",
   },
 
   packages: {
-    title: "Ways to work together",
+    title: "Ways to work *together*",
     intro: "Pick the closest fit. The final quote depends on footage and length.",
+    films: ["superbike-stunts", "myntra-spec", "car-drift"],
     items: [
       {
         name: "Reels pack",
         text: "A steady batch of vertical edits in one consistent style.",
         includes: ["4 to 8 reels or shorts", "Captions and hooks", "Custom sound design", "48 hours per edit"],
         featured: true,
-        film: "superbike-stunts",
       },
       {
         name: "Product video",
@@ -166,7 +178,7 @@ export const site: Site = {
   },
 
   contact: {
-    title: "Your video goes here.",
+    title: "Your video goes *here*",
     intro: "Tell me what you are making. I reply with questions, a timeline and a quote.",
     email: "mamidalasandeep5@gmail.com",
     phone: "+91 94937 63769",
@@ -180,5 +192,20 @@ export const site: Site = {
     ],
   },
 
-  footer: { line: "Got footage?" },
+  footer: { line: "Got footage? Let us *finish* it." },
+
+  films: {
+    word: "All",
+    title: "Films",
+    intro: "Event films, reels, spec ads and motion design. Pick a title to watch it with sound.",
+    statement: "Every cut starts with the *sound*.",
+    listTitle: "The full *list*",
+    firstCut: {
+      hours: 48,
+      word: "First cut",
+      title: "Footage in, first cut *out*",
+      text: "Story, pacing and music come first. Usually you see them within 24 to 48 hours.",
+    },
+    sound: { title: "The *sound* of the showreel", text: "This line is the real soundtrack, from the first beat to the last." },
+  },
 };

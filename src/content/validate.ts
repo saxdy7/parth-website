@@ -29,7 +29,9 @@ export function validateContent() {
     if (slug && !slugs.has(slug)) problems.push(`${where}: there is no project with the slug "${slug}"`);
   };
   site.services.items.forEach((item) => film(item.film, `site.ts, services "${item.name}"`));
-  site.packages.items.forEach((item) => film(item.film, `site.ts, packages "${item.name}"`));
+  film(site.process.film, "site.ts, process.film");
+  site.packages.films.forEach((slug) => film(slug, "site.ts, packages.films"));
+  site.about.films.forEach((slug) => film(slug, "site.ts, about.films"));
   if (scene.featured < 1) problems.push("scene.ts, featured: use at least 1");
 
   file(site.ogImage, "site.ts, ogImage");
@@ -42,7 +44,7 @@ export function validateContent() {
   file(site.compare.before.src, "site.ts, compare.before");
   file(site.compare.after.src, "site.ts, compare.after");
   file(site.about.portrait.src, "site.ts, about.portrait");
-  site.about.tools.forEach((tool) => file(tool.logo, `site.ts, about.tools "${tool.name}"`));
+  site.tools.items.forEach((tool) => file(tool.logo, `site.ts, tools "${tool.name}"`));
 
   if (problems.length) throw new Error(`Content problems in src/content:\n- ${problems.join("\n- ")}`);
 }

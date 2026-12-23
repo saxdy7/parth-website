@@ -1,15 +1,20 @@
 // The shape of everything you can edit. If a field is missing or misspelled,
 // your editor and `npm run build` will tell you.
+//
+// Headings can have words between stars: "Made for the *phone*". Those words are
+// set in the second typeface and, on dark parts of the page, in the accent colour.
 
 export type SectionId =
   | "hero"
-  | "work"
+  | "about"
+  | "sides"
   | "compare"
+  | "work"
   | "services"
   | "process"
-  | "about"
-  | "reels"
   | "packages"
+  | "tools"
+  | "reels"
   | "contact";
 
 export type Link = { label: string; href: string };
@@ -29,16 +34,18 @@ export type Site = {
   sections: SectionId[];
   /** The one label used for every "contact me" button. */
   contactLabel: string;
-  /** Links in the full-screen menu. film: slug of the project shown beside the link. */
-  menu: { section: SectionId; label: string; film: string }[];
+  /** Links in the full-screen menu. film: slug of the project shown beside the link. Four look best. */
+  menu: { href: string; label: string; film: string }[];
+  /** Drawn by hand over the opening picture and in the footer. Your first name works well. */
+  signature: string;
   hero: {
     /** Two short halves. They stand left and right of the head, or under each other on phones. */
     headline: [string, string];
     intro: string;
     portrait: Portrait;
-    /** Stands in the hall once the portrait has become a screen. */
-    line: string;
-    /** Silent loop that follows the portrait on the big screen. Wide films look best. */
+    /** Two rows of huge words that run behind the portrait once it has stepped back. */
+    rows: [string, string];
+    /** Silent loop that takes the place of the portrait and fills the window. Wide films look best. */
     film: { video: string; poster: string; aspect: number };
     /** The longer cut with sound that the showreel button plays. */
     showreel: { title: string; video: string; poster: string; label: string };
@@ -50,6 +57,7 @@ export type Site = {
     watchLabel: string;
     /** Heading of the full list after the featured projects. */
     listTitle: string;
+    /** Link to the page with every film. */
     allLabel: string;
   };
   compare: {
@@ -60,24 +68,37 @@ export type Site = {
   };
   services: {
     title: string;
-    /** film: slug of the project shown on the screen beside this service. */
+    /** film: slug of the project that plays on the card of this service. */
     items: { name: string; text: string; includes: string[]; film: string }[];
   };
-  process: { title: string; intro: string; steps: { name: string; text: string }[] };
+  process: {
+    title: string;
+    /** Slug of the project that goes through the four steps. A wide film works best. */
+    film: string;
+    /** Exactly four: loose pieces, a cut, colour, every format. */
+    steps: [Step, Step, Step, Step];
+  };
+  /** One big sentence, then a strip of pictures that passes sideways. */
   about: {
     title: string;
-    paragraphs: string[];
+    /** Two short paragraphs. They stand between the pictures. */
+    paragraphs: [string, string];
     portrait: { src: string; alt: string };
     facts: { value: string; label: string }[];
-    tools: { name: string; logo: string }[];
+    /** Slugs of the projects whose pictures are in the strip. Exactly six. */
+    films: [string, string, string, string, string, string];
   };
+  /** The raw and the finished portrait face each other. Each side leads somewhere. */
+  sides: { raw: Side; finished: Side; /** Drawn over the finished side. */ word: string };
+  tools: { title: string; intro: string; /** Drawn behind the heading. */ word: string; items: { name: string; logo: string }[] };
   /** All vertical projects as a hand of cards. */
   reels: { title: string; intro: string };
   packages: {
     title: string;
     intro: string;
-    /** The featured package gets a picture: film is the slug of the project it comes from. */
-    items: { name: string; text: string; includes: string[]; price?: string; featured?: boolean; film?: string }[];
+    /** Slugs of three projects. Their pictures lie loosely around the featured package. */
+    films: [string, string, string];
+    items: { name: string; text: string; includes: string[]; price?: string; featured?: boolean }[];
   };
   contact: {
     title: string;
@@ -91,7 +112,25 @@ export type Site = {
     socials: Link[];
   };
   footer: { line: string };
+  /** The page at /work with every film on it. */
+  films: {
+    /** Drawn by hand in front of the title. */
+    word: string;
+    title: string;
+    intro: string;
+    /** The headphones land on this sentence. */
+    statement: string;
+    listTitle: string;
+    /** The clock that runs down while you scroll. */
+    firstCut: { hours: number; word: string; title: string; text: string };
+    /** The line is the sound of your showreel. Run `npm run waveform` after changing the video. */
+    sound: { title: string; text: string };
+  };
 };
+
+export type Step = { name: string; text: string };
+
+export type Side = { title: string; text: string; href: string };
 
 /**
  * The person in the opening. Positions are measured on the photo:
@@ -127,7 +166,7 @@ export type Project = {
   /** Used in the share link (/work/slug) and as the media file name. */
   slug: string;
   title: string;
-  /** Filter button this project belongs to. New names create new filters. */
+  /** Kind of work. Shown under the title and counted on /work. */
   category: string;
   client: string;
   year: number;
@@ -144,7 +183,7 @@ export type Project = {
 
 export type Theme = {
   colors: {
-    /** Page background. The 3D scene fades into this colour. */
+    /** Background of the dark parts. */
     background: string;
     /** Slightly lifted surfaces: form fields, cards. */
     surface: string;
@@ -162,26 +201,13 @@ export type Theme = {
   radius: number;
 };
 
-/** 0 = dark, 1 = full brightness. Give two numbers to use another value on phones. */
-export type Light = number | { desktop: number; mobile: number };
-
 export type SceneSettings = {
   /** false turns the 3D off completely. */
   enabled: boolean;
-  /** How many projects get their own screen on the walk. The rest are in the list after it. */
+  /** How many projects fill the whole window. The rest pass by after them. */
   featured: number;
-  /** Speed of dust, water and the slow camera sway. 1 = default, 0 = still. */
+  /** Speed of the slow movement in the opening. 1 = default, 0 = still. */
   speed: number;
-  /** How far the camera leans towards the pointer. 0 = off. */
+  /** How far the picture leans towards the pointer. 0 = off. */
   parallax: number;
-  /** Smoke in the air: light around the screens and beams. 0 = clear, 1 = default. */
-  haze: number;
-  /** How strongly the wet floor mirrors the films. 0 = off, 1 = default. */
-  reflection: number;
-  /** Film grain. 0 = off. */
-  grain: number;
-  /** Number of dust particles. 0 = off. */
-  dust: number;
-  /** Brightness of the hall behind each section. */
-  light: Record<SectionId, Light>;
 };

@@ -1,79 +1,27 @@
-import { CanvasTexture, LinearMipmapLinearFilter, SRGBColorSpace } from "three";
-
-/** Splits a headline into the given number of lines with the most even widths. */
-export function balance(text: string, lines: number, width: (line: string) => number): string[] {
-  const words = text.split(" ");
-  if (lines < 2 || words.length < 2) return [text];
-  let best: string[] = [text];
-  let widest = Infinity;
-  for (let i = 1; i <= words.length - lines + 1; i++) {
-    const split = [words.slice(0, i).join(" "), ...balance(words.slice(i).join(" "), lines - 1, width)];
-    const size = Math.max(...split.map(width));
-    if (size < widest) [best, widest] = [split, size];
-  }
-  return best;
-}
+import { CanvasTexture, LinearMipmapLinearFilter, RepeatWrapping } from "three";
 
 type Lettering = { texture: CanvasTexture; aspect: number };
 
-/** Draws a headline in the site's own font, tightly cropped, ready to stand in the scene. */
-export function letterHeadline(text: string, lines: number, family: string, maxSize: number): Lettering {
+/** One row of huge words that repeats without a visible seam. */
+export function letterRow(text: string, font: string, stretch: CanvasFontStretch, spacing: number): Lettering {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d")!;
-  const size = 260;
+  const size = 200;
   const setup = () => {
-    context.font = `600 ${size}px ${family}`;
-    context.fontStretch = "expanded";
-    context.letterSpacing = `${-size * 0.045}px`;
-    context.textBaseline = "alphabetic";
+    context.font = font.replace("$", `${size}px`);
+    context.fontStretch = stretch;
+    context.letterSpacing = `${size * spacing}px`;
     context.fillStyle = "#fff";
   };
   setup();
-  const rows = balance(text, lines, (line) => context.measureText(line).width);
-  const width = Math.max(...rows.map((row) => context.measureText(row).width));
-  const leading = size * 0.94;
-  const top = size * 0.76;
-  const bottom = size * 0.23;
-  const scale = Math.min(1, maxSize / width);
-  canvas.width = Math.ceil(width * scale);
-  canvas.height = Math.ceil((top + leading * (rows.length - 1) + bottom) * scale);
+  const words = `${text.toUpperCase()}  `;
+  canvas.width = Math.ceil(context.measureText(words).width);
+  canvas.height = Math.ceil(size * 0.8);
   setup();
-  context.scale(scale, scale);
-  context.textAlign = "center";
-  rows.forEach((row, index) => context.fillText(row, width / 2 - size * 0.022, top + index * leading));
+  context.fillText(words, 0, size * 0.76);
   const texture = new CanvasTexture(canvas);
+  texture.wrapS = RepeatWrapping;
   texture.minFilter = LinearMipmapLinearFilter;
   texture.anisotropy = 8;
   return { texture, aspect: canvas.width / canvas.height };
-}
-
-/** The empty screen at the end: warm lamp light with the contact headline on it. */
-export function letterSlate(text: string, family: string, aspect: number) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1280;
-  canvas.height = Math.round(1280 / aspect);
-  const context = canvas.getContext("2d")!;
-  const { width, height } = canvas;
-  const lamp = context.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, width * 0.62);
-  lamp.addColorStop(0, "#d3d1ca");
-  lamp.addColorStop(1, "#8d8c88");
-  context.fillStyle = lamp;
-  context.fillRect(0, 0, width, height);
-  context.fillStyle = "#121312";
-  let size = 170;
-  let rows: string[] = [];
-  for (; size > 40; size -= 6) {
-    context.font = `600 ${size}px ${family}`;
-    context.fontStretch = "expanded";
-    context.letterSpacing = `${-size * 0.045}px`;
-    rows = balance(text, 2, (line) => context.measureText(line).width);
-    if (Math.max(...rows.map((row) => context.measureText(row).width)) < width * 0.84) break;
-  }
-  context.textBaseline = "alphabetic";
-  rows.forEach((row, index) => context.fillText(row, width * 0.075, height - height * 0.13 - (rows.length - 1 - index) * size * 0.98));
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.minFilter = LinearMipmapLinearFilter;
-  texture.anisotropy = 8;
-  return { texture, aspect };
 }

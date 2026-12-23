@@ -1,8 +1,8 @@
 # Parth website
 
-Portfolio site for a video editor. Next.js 16, React 19, Three.js, Tailwind CSS 4.
+Portfolio site for a video editor. Next.js 16, React 19, Three.js, Motion, Tailwind CSS 4.
 
-The site has one idea: **raw and finished**. It opens on your portrait as flat, ungraded footage. The mouse paints in the finished picture, with the colour grade and a pair of 3D headphones. Scrolling steps back and shows that the portrait hangs in a dark screening hall, and the camera then passes one film after another. Your films are the light in the hall, so changing the projects changes the whole look.
+The site has one idea: **raw and finished**. It opens on your portrait as flat, ungraded footage, and the mouse paints in the finished picture with the colour grade and a pair of 3D headphones. Scrolling steps back, finishes the picture and flies into your opening film. Then come your films, services and way of working, and a second page with every film.
 
 ## Run it
 
@@ -19,12 +19,12 @@ Open http://localhost:3000. Edits show up as you save.
 
 The site ships with **placeholder content that belongs to Sandeep Mamidala**. Replace all of it:
 
-- [ ] Name, contact details, socials and texts in `src/content/site.ts`
+- [ ] Name, signature, contact details, socials and texts in `src/content/site.ts`
 - [ ] `url` in `src/content/site.ts` (used for share links, link previews and the sitemap)
 - [ ] Projects in `src/content/projects.ts`, and their files in `public/media/projects`
 - [ ] `public/media/portrait-cutout.webp`: your portrait without its background, see [Your portrait](#your-portrait)
-- [ ] `public/media/hero.mp4` and `hero.webp`: the silent film that follows the portrait, about 10 seconds and 2:1 wide
-- [ ] `public/media/showreel.mp4` and `showreel.webp`: the video behind "Play showreel"
+- [ ] `public/media/hero.mp4` and `hero.webp`: the silent film that follows the portrait, about 10 seconds and wide
+- [ ] `public/media/showreel.mp4` and `showreel.webp`: the video behind "Play showreel". Run `npm run waveform` afterwards
 - [ ] `public/media/portrait.jpg` (About section) and `public/media/og.jpg` (link preview, 1200 x 630)
 - [ ] `public/media/compare/before.jpg` and `after.jpg` (same size, same framing)
 - [ ] Facts, packages and budgets in `src/content/site.ts`, so they are true for you
@@ -35,20 +35,30 @@ The site ships with **placeholder content that belongs to Sandeep Mamidala**. Re
 | --- | --- |
 | Any text, contact details, services, packages, tools | `src/content/site.ts` |
 | Order of sections, or hide one | `sections` in `src/content/site.ts` |
-| Projects, their order and filters | `src/content/projects.ts` |
+| Projects and their order | `src/content/projects.ts` |
 | Links and films in the menu | `menu` in `src/content/site.ts` |
 | Colours and corner radius. `accent` is the one loud colour | `src/content/theme.ts` |
-| The 3D: on or off, how many projects get their own screen, haze, reflections, light behind each section | `src/content/scene.ts` |
-| Font | `src/app/layout.tsx` |
+| 3D on or off, how many films fill the window | `src/content/scene.ts` |
+| Fonts | `src/app/layout.tsx` |
 | Layout of a section | `src/components/<Section>.tsx` |
-| Where the screens stand and how the camera moves | `src/scene/stage.ts` |
-| Look of the screens, floor and light beams | `src/scene/shaders.ts` |
-| The lettering in the hall | `src/scene/lettering.ts` |
-| The portrait: raw look, grade, moving lines, paint trail | `src/scene/portrait-shaders.ts` |
-| The headphones | `src/scene/headphones.ts` |
-| Loading screen, menu | `src/components/Loader.tsx`, `src/components/Nav.tsx` |
+
+In headings, words between stars are set in the second typeface: `"Made for the *phone*"`.
 
 If something is wrong, such as a missing video or a slug used twice, the site names the file and the entry to fix.
+
+## Where things are
+
+| Part | File |
+| --- | --- |
+| Opening: portrait, two rows of words, flight into the film | `src/scene/opening.ts` |
+| Raw look, grade, moving lines and paint trail of the portrait | `src/scene/portrait-shaders.ts` |
+| The headphones, built in code | `src/scene/headphones.ts` |
+| Loading screen and page change | `src/components/Curtain.tsx` |
+| Bar and menu | `src/components/Nav.tsx` |
+| Films that fill the window | `src/components/Showcase.tsx` |
+| The page at `/work` | `src/components/films` |
+| Headphones and sound line on `/work` | `src/scene/object.ts` |
+| Coloured blocks that uncover text, handwriting, pictures | `Cover.tsx`, `Script.tsx`, `Uncover.tsx` in `src/components` |
 
 ## Your portrait
 
@@ -70,7 +80,7 @@ Best photo: sharp, chest up, facing the camera, plain background, nothing in fro
    | `band` | How high the band goes. More for hats and big hair |
    | `head` | Invisible head that hides the far side. Make it larger if something shows through |
 
-The footer uses the same picture.
+The section with the two profiles and the footer use the same picture.
 
 ## Add a project
 
@@ -84,7 +94,7 @@ The footer uses the same picture.
 
 2. Copy a block in `src/content/projects.ts` and change it. The `slug` must match the name from step 1.
 
-The first four projects get their own screen in the hall (`featured` in `src/content/scene.ts`). All of them are in the grid after it, and the vertical ones also in the fan of cards. Bright or colourful films light the hall best.
+The first four projects fill the whole window (`featured` in `src/content/scene.ts`): wide films as a full picture, vertical ones as a tall picture beside a huge title. The others pass by after them. All of them are on `/work`, and the vertical ones also in the fan of cards.
 
 Each project also gets its own page at `/work/<slug>` with a link preview, so you can send a single video to a client.
 
@@ -94,7 +104,7 @@ Keep videos short or compress them well: everything in `public` is stored in Git
 
 Without setup, the form opens the visitor's email app with the message filled in.
 
-To receive messages directly, create a key at [resend.com](https://resend.com), copy `.env.example` to `.env.local` and fill it in. Add the same values in your hosting settings.
+To receive messages directly, create a key at [resend.com](https://resend.com), copy `.env.example` to `.env.local` and fill it in. Add the same values in your hosting settings. Never commit `.env.local`.
 
 ## Put it online
 
@@ -109,14 +119,16 @@ Import the repository at [vercel.com/new](https://vercel.com/new). No settings a
 | `npm start` | Runs the production build |
 | `npm run lint` | Code checks |
 | `npm run add-video` | Converts a video for the site |
+| `npm run waveform` | Reads the sound of the showreel for the line on `/work` |
 
 ## Good to know
 
-- Visitors who prefer reduced motion get the finished portrait and a still hall, without the loading animation. Without WebGL, the photo and posters are shown instead.
+- Visitors who prefer reduced motion get still pictures and no pinned sections. Without WebGL, the photo is shown instead of the 3D.
 - On phones the portrait paints itself every few seconds. A finger works too.
-- Only the films near the camera play, and the resolution drops by itself on slower devices.
-- The 3D stops when the tab is in the background.
+- Only films on screen play. The 3D stops below the opening and when the tab is in the background, and its resolution drops by itself on slower devices.
 
 ## Credits
 
-Parts of the shaders are adapted from the free components at [vividsites.app](https://www.vividsites.app) (MIT-0). Icons: [Phosphor](https://phosphoricons.com) (MIT). Font: [Mona Sans](https://github.com/github/mona-sans) (OFL). Product logos belong to their owners.
+Icons: [Phosphor](https://phosphoricons.com) (MIT). Fonts: [Mona Sans](https://github.com/github/mona-sans), [Viaoda Libre](https://fonts.google.com/specimen/Viaoda+Libre) and [Nothing You Could Do](https://fonts.google.com/specimen/Nothing+You+Could+Do) (OFL). Product logos belong to their owners.
+
+The photos and videos are placeholders. They belong to their owners and are not licensed for reuse.

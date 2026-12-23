@@ -5,6 +5,7 @@ export { site } from "./site";
 export { theme } from "./theme";
 export { scene } from "./scene";
 export type * from "./types";
+export { plain, words } from "./text";
 
 export type ProjectWithMedia = Required<Project>;
 

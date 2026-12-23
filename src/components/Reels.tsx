@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { motion, type MotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { motion, type MotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef } from "react";
 import { projects, site, type ProjectWithMedia } from "@/content";
+import { Cover } from "./Cover";
 import { usePlayer } from "./Player";
+import { useStill } from "./use-still";
 
 const reels = projects.filter((project) => project.aspect < 0.9).slice(0, 7);
 
@@ -16,9 +18,10 @@ export function Reels() {
   const spread = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
   if (reels.length < 3) return null;
   return (
-    <section id="reels" data-section="reels" data-shot="empty" className="relative overflow-hidden py-28 text-center md:py-36">
-      <h2 className="title scrub mx-auto w-fit px-5">{title}</h2>
-      <p className="lead mx-auto mt-4 px-5">{intro}</p>
+    <section id="reels" data-section="reels" className="paper reels-edge relative overflow-hidden py-28 text-center md:pb-24 md:pt-36">
+      <div data-light="" className="absolute inset-0" />
+      <Cover as="h2" className="title mx-auto px-5">{title}</Cover>
+      <p className="lead relative mx-auto mt-4 px-5">{intro}</p>
       <ul ref={hand} className="relative mx-auto mt-16 h-[clamp(20rem,52vw,44rem)] w-full max-w-[100rem] md:mt-20">
         {reels.map((project, index) => (
           <Reel key={project.slug} project={project} place={index - (reels.length - 1) / 2} spread={spread} />
@@ -31,7 +34,7 @@ export function Reels() {
 function Reel({ project, place, spread }: { project: ProjectWithMedia; place: number; spread: MotionValue<number> }) {
   const { openProject } = usePlayer();
   const video = useRef<HTMLVideoElement>(null);
-  const still = useReducedMotion();
+  const still = useStill();
   const open = useTransform(spread, (value) => (still ? 1 : Math.max(0, value)));
   const x = useTransform(open, (value) => `calc(-50% + ${place * 45 * value}%)`);
   const y = useTransform(open, (value) => `${place * place * 3.1 * value}%`);

@@ -52,6 +52,7 @@ export const portraitFragment = /* glsl */ `
   uniform float uFade;          // on phones: where the photo starts. It dissolves into the paper there
   uniform float uTime;
   uniform float uReady;
+  uniform float uCut;           // 1 = only the finished figure, without a background
   uniform vec3 uPaper;
   uniform vec3 uInk;
   uniform vec3 uAccent;
@@ -96,9 +97,7 @@ export const portraitFragment = /* glsl */ `
     // ---- paper
     vec3 raw = toGamma(uPaper);
     raw = mix(raw, toGamma(uInk), curves(p) * 0.13);
-    raw *= 1.0 - 0.10 * dot(vUv - 0.5, vUv - 0.5) * 2.0;
     vec3 finished = toGamma(uAccent);
-    finished *= 1.05 - 0.42 * dot(vUv - vec2(0.42, 0.62), vUv - vec2(0.42, 0.62));
 
     // ---- figure
     vec3 c = toGamma(photo.rgb);
@@ -106,10 +105,6 @@ export const portraitFragment = /* glsl */ `
     vec3 flat_ = mix(vec3(l), c, 0.30) * 0.60 + vec3(0.205, 0.215, 0.215);
     vec3 graded = mix(vec3(l), c, 1.22);
     graded = mix(graded, graded * graded * (3.0 - 2.0 * graded), 0.62);
-    // The coloured wall throws light on the outline.
-    float gx = texture2D(uVolume, clamp(uv + vec2(0.012, 0.0), 0.0, 1.0)).r - texture2D(uVolume, clamp(uv - vec2(0.012, 0.0), 0.0, 1.0)).r;
-    graded += toGamma(uAccent) * smoothstep(0.03, 0.22, abs(gx)) * (1.0 - volume) * 0.42;
-
     vec4 solid = texture2D(uSolid, at);
     float shade = textureLod(uSolid, at + vec2(-0.006 / uAspect, 0.012), 4.2).a;
     graded *= 1.0 - 0.55 * shade * (1.0 - solid.a);
@@ -122,11 +117,12 @@ export const portraitFragment = /* glsl */ `
     vec3 phones = solid.a > 0.001 ? toGamma(solid.rgb / solid.a) : vec3(0.0);
     phones = phones / (1.0 + max(phones - 0.86, 0.0));
     finished = mix(finished, phones, solid.a * uReady);
+    if (uCut > 0.5) {
+      gl_FragColor = vec4(mix(graded, phones, solid.a), photo.a + solid.a * (1.0 - photo.a));
+      return;
+    }
 
     vec3 color = mix(raw, finished, done);
-    // The rim of the wet paint catches the light.
-    float rim = painted * (1.0 - smoothstep(0.42, 0.50, wet)) * (1.0 - scrubbed);
-    color += rim * 0.10;
     float line = (1.0 - smoothstep(0.0011, 0.0022, abs(vUv.x - head))) * step(0.001, uFinish) * step(uFinish, 0.999);
     color = mix(color, vec3(1.0), line);
     if (uFade > 0.0) color = mix(toGamma(mix(uPaper, uAccent, scrubbed)), color, smoothstep(uFade + 0.008, uFade + 0.17, vUv.y));

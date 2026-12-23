@@ -19,10 +19,12 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [clip, setClip] = useState<Clip | null>(null);
   const [copied, setCopied] = useState(false);
+  const home = useRef("/");
 
   const open = useCallback((next: Clip) => {
     setClip(next);
     setCopied(false);
+    if (!dialog.current?.open) home.current = window.location.pathname;
     dialog.current?.showModal();
     window.dispatchEvent(new Event("player:open"));
     if (next.slug) window.history.replaceState(window.history.state, "", `/work/${next.slug}`);
@@ -42,7 +44,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const onClose = () => {
     setClip(null);
     window.dispatchEvent(new Event("player:close"));
-    if (window.location.pathname !== "/") window.history.replaceState(window.history.state, "", "/");
+    if (window.location.pathname !== home.current) window.history.replaceState(window.history.state, "", home.current);
   };
 
   const copyLink = async () => {

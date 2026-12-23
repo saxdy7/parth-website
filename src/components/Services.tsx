@@ -1,50 +1,54 @@
 "use client";
 
-import { Plus } from "@phosphor-icons/react";
-import Image from "next/image";
-import { projects, site } from "@/content";
-import { showFilm } from "@/scene/cue";
+import { motion, type MotionValue, useScroll, useTransform } from "motion/react";
+import { useRef } from "react";
+import { projects, site, type Site } from "@/content";
+import { Cover } from "./Cover";
+import { Loop } from "./Loop";
+import { useStill } from "./use-still";
 
-/** Opening a service puts a matching film on the screen beside the list. */
+const tones = ["bg-accent text-on-accent", "bg-paper text-bg", "bg-surface text-text"];
+
+/** Large cards that lie down on each other like a deck. */
 export function Services() {
   const { title, items } = site.services;
-  const poster = projects.find((project) => project.slug === items[0].film)?.poster;
+  const list = useRef<HTMLOListElement>(null);
+  const { scrollYProgress } = useScroll({ target: list, offset: ["start 80px", "end end"] });
   return (
-    <section id="services" data-section="services" data-shot="side" data-film={items[0].film} className="relative flex min-h-dvh items-center py-28 md:py-32">
-      {poster && (
-        <Image src={poster} alt="" width={720} height={1280} loading="lazy" sizes="30vw" className="scene-fallback absolute right-[8vw] top-1/2 max-h-[64dvh] w-auto -translate-y-1/2 rounded-card max-md:hidden" />
-      )}
-      <div className="wrap relative">
-        <div className="md:w-[54%]">
-          <h2 className="title scrub w-fit">{title}</h2>
-          <div className="mt-10 md:mt-14">
-            {items.map((service, index) => (
-              <details
-                key={service.name}
-                name="services"
-                open={index === 0}
-                className="accordion group border-t border-line"
-                onToggle={(event) => event.currentTarget.open && showFilm("side", service.film)}
-              >
-                <summary className="flex list-none items-center justify-between gap-6 py-4 md:py-5 [&::-webkit-details-marker]:hidden">
-                  <h3 className="text-[1.375rem] font-semibold tracking-[-0.03em] text-text/65 transition-colors duration-300 [font-stretch:112%] group-open:text-text group-hover:text-text md:text-[2.1rem] md:leading-tight">
-                    {service.name}
-                  </h3>
-                  <Plus size={22} className="shrink-0 text-muted transition-transform duration-300 group-open:rotate-45" />
-                </summary>
-                <div className="pb-8">
-                  <p className="lead text-text/85">{service.text}</p>
-                  <ul className="mt-5 grid max-w-xl gap-x-8 gap-y-2 sm:grid-cols-2">
-                    {service.includes.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
-            ))}
+    <section id="services" data-section="services" className="relative bg-bg pb-24 md:pb-32">
+      <div className="wrap pb-14 pt-28 md:pb-20 md:pt-40">
+        <Cover as="h2" className="display text-[clamp(3rem,10vw,12rem)] text-balance">{title}</Cover>
+      </div>
+      <ol ref={list} className="grid gap-[12vh] px-[clamp(0.75rem,1.4vw,1.5rem)]">
+        {items.map((item, index) => <Service key={item.name} item={item} index={index} count={items.length} progress={scrollYProgress} />)}
+      </ol>
+    </section>
+  );
+}
+
+function Service({ item, index, count, progress }: { item: Site["services"]["items"][number]; index: number; count: number; progress: MotionValue<number> }) {
+  const film = projects.find((project) => project.slug === item.film)!;
+  const still = useStill();
+  // Every card that lands on top makes this one a little smaller.
+  const covered = (value: number) => (still ? 0 : Math.max(0, value * (count - 1) - index));
+  const scale = useTransform(progress, (value) => 1 - covered(value) * 0.028);
+  const drift = useTransform(progress, (value) => (still ? "0%" : `${Math.min(1, Math.max(-1, value * (count - 1) - index)) * -7}%`));
+  return (
+    <li className="sticky" style={{ top: `calc(5rem + ${index * 0.7}rem)` }}>
+      <motion.article style={{ scale }} className={`grid h-[calc(100dvh-5rem-4.5rem)] min-h-[33rem] origin-top overflow-hidden rounded-card max-md:grid-rows-[46%_1fr] md:grid-cols-[1fr_minmax(0,38%)] ${tones[index % tones.length]}`}>
+        <div className="relative overflow-hidden md:order-2">
+          <motion.div style={{ y: drift }} className="absolute inset-x-0 -inset-y-[8%]"><Loop project={film} sizes="(max-width: 768px) 96vw, 38vw" /></motion.div>
+        </div>
+        <div className="flex flex-col justify-between gap-6 p-5 md:p-10">
+          <h3 className="display text-[clamp(2.4rem,7.2vw,8.5rem)] text-balance">{item.name}</h3>
+          <div className="grid gap-5 md:grid-cols-2 md:items-end md:gap-10">
+            <p className="max-w-[34ch] text-[1.0625rem] leading-snug md:text-xl md:leading-snug">{item.text}</p>
+            <ul className="grid gap-x-6 gap-y-1 font-semibold max-md:grid-cols-2 max-md:text-[0.9375rem] max-md:leading-snug md:text-lg">
+              {item.includes.map((line) => <li key={line}>{line}</li>)}
+            </ul>
           </div>
         </div>
-      </div>
-    </section>
+      </motion.article>
+    </li>
   );
 }

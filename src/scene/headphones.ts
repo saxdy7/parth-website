@@ -184,6 +184,8 @@ export function createHeadphones(renderer: WebGLRenderer, fit: HeadphonesFit, co
   return {
     rig,
     ghost,
+    /** The hidden head. Without it the far side can be seen. */
+    head,
     /** Switches between the outline and the real thing. */
     show(outline: boolean) {
       for (const [mesh, material] of parts) mesh.material = outline ? ghost : material;

@@ -6,9 +6,10 @@ import type { Portrait as Settings, Theme } from "@/content";
 import { createHeadphones } from "./headphones";
 import type { Picture } from "./panel";
 import { portraitFragment, trailFragment } from "./portrait-shaders";
+import { cutout } from "./cutout";
 import { passVertex } from "./shaders";
 
-type Options = { renderer: WebGLRenderer; settings: Settings; theme: Theme; blank: Texture; small: boolean; still: boolean };
+type Options = { renderer: WebGLRenderer; settings: Settings; theme: Theme; blank: Texture | null; small: boolean; still: boolean };
 
 /** Blurs the outline of the figure until it looks like a soft volume. */
 function volumeOf(image: HTMLImageElement): DataTexture {
@@ -82,6 +83,7 @@ export class Portrait {
   private time = 0;
   private drawnPhones = false;
   private gone = false;
+  private window = [4, 4, 1] as [number, number, number];
 
   constructor(private options: Options) {
     const { renderer, settings, theme, blank, small } = options;
@@ -108,7 +110,7 @@ export class Portrait {
       vertexShader: passVertex, fragmentShader: portraitFragment, depthTest: false, depthWrite: false,
       uniforms: {
         uPhoto: { value: blank }, uVolume: { value: blank }, uSolid: { value: this.solid.texture }, uGhost: { value: this.ghost.texture }, uTrail: { value: null },
-        uRect: { value: new Vector4(0, 0, 1, 1) }, uLean: { value: this.lean }, uAspect: { value: 1 }, uFinish: { value: 0 }, uFade: { value: 0 }, uTime: { value: 0 }, uReady: { value: 0 },
+        uRect: { value: new Vector4(0, 0, 1, 1) }, uLean: { value: this.lean }, uAspect: { value: 1 }, uFinish: { value: 0 }, uFade: { value: 0 }, uTime: { value: 0 }, uReady: { value: 0 }, uCut: { value: 0 },
         uPaper: { value: new Color(theme.colors.paper) }, uInk: { value: new Color(theme.colors.background) }, uAccent: { value: new Color(theme.colors.accent) },
       },
     });
@@ -144,6 +146,7 @@ export class Portrait {
 
   resize(width: number, height: number, aspect: number) {
     const { settings } = this.options;
+    this.window = [width, height, aspect];
     this.aspect = aspect;
     this.picture.info.x = aspect;
     this.target.setSize(width, height);
@@ -160,6 +163,12 @@ export class Portrait {
     rect.set(0.5 - settings.centre * wide, tall ? settings.phone.bottom : 0, wide, high);
     this.paper.uniforms.uFade.value = tall ? settings.phone.bottom : 0;
     this.paper.uniforms.uAspect.value = this.paint.uniforms.uAspect.value = aspect;
+    this.frame(rect);
+  }
+
+  /** Lines the headphones up with the photo. */
+  private frame(rect: Vector4) {
+    const { settings } = this.options;
     this.view.left = (-rect.x / rect.z) * settings.aspect;
     this.view.right = ((1 - rect.x) / rect.z) * settings.aspect;
     this.view.bottom = -rect.y / rect.w;
@@ -256,6 +265,58 @@ export class Portrait {
     renderer.setRenderTarget(this.target);
     renderer.render(this.flat, this.flatView);
     renderer.setClearAlpha(before);
+  }
+
+  /** Makes the finished figure on a transparent background. The band may stand out above the photo, so 10 % is free there. */
+  async cut() {
+    if (cutout.get() || !this.ready || this.gone) return;
+    const { renderer, settings } = this.options;
+    const { uniforms } = this.paper;
+    const height = 1000;
+    const width = Math.round(height * 0.9 * settings.aspect);
+    const target = new WebGLRenderTarget(width, height, { depthBuffer: false });
+    const rect = uniforms.uRect.value as Vector4;
+    const keep = { rect: rect.clone(), aspect: uniforms.uAspect.value, fade: uniforms.uFade.value, lean: this.lean.clone(), alpha: renderer.getClearAlpha(), clear: renderer.autoClear, into: renderer.getRenderTarget() };
+
+    rect.set(0, 0, 1, 0.9);
+    this.frame(rect);
+    this.solid.setSize(width, height);
+    this.lean.set(0, 0);
+    uniforms.uAspect.value = width / height;
+    uniforms.uFade.value = 0;
+    uniforms.uCut.value = 1;
+    renderer.autoClear = true;
+    renderer.setClearAlpha(0);
+    renderer.setRenderTarget(this.solid);
+    renderer.render(this.stage, this.view);
+    this.quad.material = this.paper;
+    uniforms.uTrail.value = this.trails[0].texture;
+    renderer.setRenderTarget(target);
+    renderer.render(this.flat, this.flatView);
+
+    renderer.setRenderTarget(keep.into);
+    renderer.setClearAlpha(keep.alpha);
+    renderer.autoClear = keep.clear;
+    uniforms.uCut.value = 0;
+    uniforms.uAspect.value = keep.aspect;
+    uniforms.uFade.value = keep.fade;
+    rect.copy(keep.rect);
+    this.lean.copy(keep.lean);
+    this.solid.setSize(this.window[0], this.window[1]);
+    this.frame(rect);
+    this.drawnPhones = false;
+
+    const pixels = new Uint8Array(width * height * 4);
+    await renderer.readRenderTargetPixelsAsync(target, 0, 0, width, height, pixels);
+    target.dispose();
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d")!;
+    const image = context.createImageData(width, height);
+    for (let y = 0; y < height; y++) image.data.set(pixels.subarray((height - 1 - y) * width * 4, (height - y) * width * 4), y * width * 4);
+    context.putImageData(image, 0, 0);
+    canvas.toBlob((blob) => blob && !cutout.get() && cutout.set(URL.createObjectURL(blob)), "image/webp", 0.92);
   }
 
   dispose() {

@@ -35,9 +35,9 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
   return (
     <main className="wrap flex min-h-dvh flex-col py-6 md:py-8">
       <header className="flex items-center justify-between gap-6">
-        <Link href="/#work" className="inline-flex items-center gap-2 py-2 font-medium text-text/80 hover:text-text">
+        <Link href="/work" className="inline-flex items-center gap-2 py-2 font-medium text-text/80 hover:text-text">
           <ArrowLeft size={18} />
-          All work
+          All films
         </Link>
         <Link href="/" className="py-2 font-semibold tracking-tight [font-stretch:112%]">{site.name}</Link>
       </header>

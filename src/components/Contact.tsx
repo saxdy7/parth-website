@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { site } from "@/content";
+import { Cover } from "./Cover";
 
 type Status = { kind: "idle" | "sending" | "sent" } | { kind: "error"; message: string };
 
@@ -41,27 +42,28 @@ export function Contact() {
     }
   };
 
+  const link = "w-fit py-1 underline decoration-text/35 decoration-[1.5px] underline-offset-[0.2em] transition-colors hover:decoration-accent";
   return (
-    <section id="contact" data-section="contact" data-shot="slate" className="relative flex min-h-dvh items-center py-24 md:py-28">
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-bg/90 to-transparent max-lg:hidden" />
-      <div className="wrap relative grid items-end gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-20">
-        <div className="flex flex-col">
-          {/* On wide windows these words are on the empty screen in the hall. */}
-          <h2 className="slate-title title text-[clamp(2.6rem,5.4vw,5rem)]">{title}</h2>
-          <p className="lead mt-5 max-w-[36ch] text-text/85">{intro}</p>
-          <ul className="mt-5 space-y-0.5 text-lg">
-            <li><a className="inline-block py-1.5 underline decoration-line underline-offset-4 hover:decoration-accent" href={`mailto:${email}`}>{email}</a></li>
-            {phone && <li><a className="inline-block py-1.5 underline decoration-line underline-offset-4 hover:decoration-accent" href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a></li>}
-            {whatsapp && <li><a className="inline-block py-1.5 underline decoration-line underline-offset-4 hover:decoration-accent" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}
+    <section id="contact" data-section="contact" className="relative bg-bg pb-[calc(7vw+7rem)] pt-28 md:pt-40">
+      <div className="px-[clamp(1.25rem,2.4vw,2.5rem)]">
+        <Cover as="h2" className="display text-[clamp(3.4rem,13.4vw,17rem)] leading-[0.84]">{title}</Cover>
+      </div>
+      <div className="wrap mt-16 grid gap-x-10 gap-y-16 md:mt-28 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <p className="max-w-[26ch] text-xl leading-snug">{intro}</p>
+          <ul className="mt-8 grid gap-1 text-lg">
+            <li className="grid"><a className={link} href={`mailto:${email}`}>{email}</a></li>
+            {phone && <li className="grid"><a className={link} href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a></li>}
+            {whatsapp && <li className="grid"><a className={link} href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}
           </ul>
-          <ul className="mt-3 flex flex-wrap gap-x-6">
+          <ul className="mt-6 flex flex-wrap gap-x-6 text-muted">
             {socials.map((social) => (
-              <li key={social.href}><a className="inline-block py-2 text-text/80 hover:text-text" href={social.href} target="_blank" rel="noopener noreferrer">{social.label}</a></li>
+              <li key={social.href}><a className="inline-block py-2 transition-colors hover:text-text" href={social.href} target="_blank" rel="noopener noreferrer">{social.label}</a></li>
             ))}
           </ul>
         </div>
 
-        <form onSubmit={submit} className="grid gap-5 rounded-card border border-line bg-bg/85 p-5 sm:grid-cols-2 md:p-8">
+        <form onSubmit={submit} className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
           <Field label="Your name"><input className="field" name="name" autoComplete="name" required maxLength={120} /></Field>
           <Field label="Email"><input className="field" name="email" type="email" autoComplete="email" required maxLength={200} /></Field>
           <Field label="Project type">
@@ -78,11 +80,11 @@ export function Contact() {
           </Field>
           {/* Hidden from people, filled in by spam bots. */}
           <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px]" />
-          <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
-            <button type="submit" disabled={status.kind === "sending"} className="button button-solid disabled:opacity-60">
+          <div className="flex flex-wrap items-center gap-5 sm:col-span-2">
+            <button type="submit" disabled={status.kind === "sending"} className="button button-solid min-h-14 px-8 text-lg disabled:opacity-60">
               {status.kind === "sending" ? "Sending" : "Send message"}
             </button>
-            <p role="status" className="min-w-0 flex-1 text-sm leading-relaxed">
+            <p role="status" className="min-w-0 flex-1 leading-relaxed">
               {status.kind === "sent" && "Thanks, your message is in. I will reply by email."}
               {status.kind === "error" && status.message}
             </p>
@@ -95,9 +97,9 @@ export function Contact() {
 
 function Field({ label, wide, children }: { label: string; wide?: boolean; children: React.ReactNode }) {
   return (
-    <label className={`grid content-start gap-2 text-sm font-medium ${wide ? "sm:col-span-2" : ""}`}>
+    <label className={`grid content-start gap-1 text-[0.9375rem] text-muted ${wide ? "sm:col-span-2" : ""}`}>
       {label}
-      <span className="contents text-base font-normal">{children}</span>
+      {children}
     </label>
   );
 }

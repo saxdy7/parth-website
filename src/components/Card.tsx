@@ -9,7 +9,7 @@ import { usePlayer } from "./Player";
 const spring = { stiffness: 170, damping: 20 };
 
 /** A project that leans towards the pointer and starts playing. */
-export function Card({ project, off, onPoint, className = "" }: { project: ProjectWithMedia; off?: boolean; onPoint?: () => void; className?: string }) {
+export function Card({ project, className = "" }: { project: ProjectWithMedia; className?: string }) {
   const { openProject } = usePlayer();
   const video = useRef<HTMLVideoElement>(null);
   const x = useMotionValue(0);
@@ -19,7 +19,6 @@ export function Card({ project, off, onPoint, className = "" }: { project: Proje
   const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const play = () => {
-    onPoint?.();
     if (!still()) video.current?.play().catch(() => {});
   };
   const stop = () => {
@@ -32,7 +31,6 @@ export function Card({ project, off, onPoint, className = "" }: { project: Proje
     <motion.a
       href={`/work/${project.slug}`}
       className={`card group block ${className}`}
-      data-off={off || undefined}
       style={{ rotateX, rotateY, transformPerspective: 900 }}
       onPointerEnter={(event) => event.pointerType === "mouse" && play()}
       onPointerMove={(event) => {
@@ -51,8 +49,8 @@ export function Card({ project, off, onPoint, className = "" }: { project: Proje
         openProject(project.slug);
       }}
     >
-      <span className="relative block aspect-4/5 overflow-hidden rounded-card bg-surface">
-        <Image src={project.poster} alt="" fill sizes="(max-width: 768px) 46vw, 24vw" className="object-cover" />
+      <span className="relative block overflow-hidden rounded-card bg-surface" style={{ aspectRatio: Math.min(1.25, Math.max(0.68, project.aspect)) }}>
+        <Image src={project.poster} alt="" fill sizes="(max-width: 768px) 46vw, 30vw" className="object-cover" />
         <span className="card-film absolute inset-0 overflow-hidden">
           <video ref={video} src={project.loop} muted loop playsInline preload="none" poster={project.poster} className="size-full object-cover" />
         </span>
