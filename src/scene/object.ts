@@ -215,7 +215,7 @@ export function startObjects({ canvas, site, theme, peaks, reducedMotion, onRead
   let cleared = false;
   const render = (now: number) => {
     frame = requestAnimationFrame(render);
-    const delta = Math.min(0.05, (now - last) / 1000);
+    const delta = MathUtils.clamp((now - last) / 1000, 0, 0.05);
     last = now;
     clock += reducedMotion ? 0 : delta;
     lean.lerp(pointer, 1 - Math.exp(-delta * 3));
@@ -289,16 +289,23 @@ export function startObjects({ canvas, site, theme, peaks, reducedMotion, onRead
     last = performance.now();
     frame = requestAnimationFrame(render);
   };
-  const onVisibility = () => (document.hidden ? cancelAnimationFrame(frame) : start());
+  const onVisibility = () => {
+    if (document.hidden) cancelAnimationFrame(frame);
+    else if (frame) start();
+  };
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   window.addEventListener("pointermove", onPointer, { passive: true });
   window.addEventListener("loader:open", onOpen);
   document.addEventListener("visibilitychange", onVisibility);
   resize();
-  start();
+  let removed = false;
+  void Promise.all([renderer.compileAsync(phoneScene, flat), renderer.compileAsync(soundScene, eye)]).then(() => {
+    if (!removed) start();
+  });
 
   return () => {
+    removed = true;
     cancelAnimationFrame(frame);
     window.clearTimeout(later);
     observer.disconnect();

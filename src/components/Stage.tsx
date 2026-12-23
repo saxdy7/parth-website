@@ -27,7 +27,7 @@ export function Stage() {
       new Promise((resolve) => setTimeout(resolve, 2500)),
     ]).catch(() => {});
 
-    Promise.all([import("@/scene/opening"), font])
+    Promise.all([import("@/scene/opening"), import("@/scene/stage").then(({ afterDrawing }) => afterDrawing()), font])
       .then(([{ startOpening }]) => {
         if (cancelled) return;
         stop = startOpening({

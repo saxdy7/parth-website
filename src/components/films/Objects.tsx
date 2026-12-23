@@ -18,8 +18,8 @@ export function Objects() {
     let stop: (() => void) | undefined;
     let cancelled = false;
     root.dataset.scene = "loading";
-    import("@/scene/object")
-      .then(({ startObjects }) => {
+    Promise.all([import("@/scene/object"), import("@/scene/stage").then(({ afterDrawing }) => afterDrawing())])
+      .then(([{ startObjects }]) => {
         if (cancelled) return;
         stop = startObjects({
           canvas, site, theme, peaks: waveform.peaks,

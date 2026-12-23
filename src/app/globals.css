@@ -454,8 +454,19 @@
     fill: transparent;
     stroke: var(--on-accent);
     stroke-width: 2.5px;
-    stroke-dasharray: 2600;
-    animation: draw 1.7s cubic-bezier(0.5, 0, 0.2, 1) infinite alternate both;
+    /* Longer than the outline of any letter. */
+    stroke-dasharray: 7.8em;
+    animation: draw 0.9s cubic-bezier(0.45, 0, 0.3, 1) both;
+  }
+  .loader-cover {
+    position: absolute;
+    left: calc(50% - 1.6em);
+    top: calc(50% - 0.6em);
+    width: 3.2em;
+    height: 1.24em;
+    border-radius: 0 0 50% 50% / 0 0 0.2em 0.2em;
+    background: var(--accent);
+    animation: fill 3.2s cubic-bezier(0.2, 0.6, 0.3, 1) 0.55s both;
   }
   .loader:is([data-state="opening"], [data-state="closing"]) {
     pointer-events: none;
@@ -871,7 +882,13 @@
 }
 @keyframes draw {
   from {
-    stroke-dashoffset: 2600;
+    stroke-dashoffset: 7.8em;
+  }
+}
+/* Slows down on its way. The last part follows when the page is ready. */
+@keyframes fill {
+  to {
+    transform: translateY(-0.86em);
   }
 }
 @keyframes vanish {

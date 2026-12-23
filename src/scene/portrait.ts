@@ -119,6 +119,26 @@ export class Portrait {
     this.flat.add(this.quad);
   }
 
+  /** Prepares all programs on the graphics card without holding up the page. */
+  async warm() {
+    const { renderer } = this.options;
+    const prepare = (into: WebGLRenderTarget, scene: Scene, camera: OrthographicCamera) => {
+      renderer.setRenderTarget(into);
+      const done = renderer.compileAsync(scene, camera);
+      renderer.setRenderTarget(null);
+      return done;
+    };
+    await prepare(this.solid, this.stage, this.view);
+    this.phones.show(true);
+    const ghost = prepare(this.ghost, this.stage, this.view);
+    this.phones.show(false);
+    await ghost;
+    this.quad.material = this.paint;
+    const paint = prepare(this.trails[0], this.flat, this.flatView);
+    this.quad.material = this.paper;
+    await Promise.all([paint, prepare(this.target, this.flat, this.flatView)]);
+  }
+
   load(done: () => void) {
     const { settings, renderer } = this.options;
     const image = new Image();

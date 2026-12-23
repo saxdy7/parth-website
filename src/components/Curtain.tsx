@@ -35,9 +35,9 @@ const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matche
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 type State =
-  /** the initials draw themselves on the accent colour while the page gets ready */
+  /** the initials draw themselves on the accent colour and fill up while the page gets ready */
   | "drawing"
-  /** they become a window that grows until the page is free */
+  /** the full letters become a window that grows until the page is free */
   | "opening"
   | "gone"
   /** on the way to another page: they grow over this one */
@@ -48,6 +48,7 @@ export function Curtain() {
   const path = usePathname();
   const router = useRouter();
   const picture = useRef<HTMLCanvasElement>(null);
+  const cover = useRef<HTMLSpanElement>(null);
   const goal = useRef<string | null>(null);
   // A shared link to a single film opens at once.
   const [state, setState] = useState<State>(() => (path.startsWith("/work/") ? "gone" : "drawing"));
@@ -91,7 +92,8 @@ export function Curtain() {
     const small = opening ? 1 : 0.06;
     const time = opening ? 1250 : 900;
 
-    const draw = (scale: number) => {
+    // `ink`: how much of the dark letters is still in the window.
+    const draw = (scale: number, ink = 0) => {
       context.setTransform(sharp, 0, 0, sharp, 0, 0);
       context.globalCompositeOperation = "source-over";
       context.clearRect(0, 0, width, height);
@@ -107,6 +109,13 @@ export function Curtain() {
       context.fontStretch = "expanded";
       context.textAlign = "center";
       context.fillText(initials, width / 2, height / 2 + 0.36 * size);
+      if (ink > 0) {
+        context.globalCompositeOperation = "source-over";
+        context.globalAlpha = ink;
+        context.fillStyle = theme.colors.onAccent;
+        context.fillText(initials, width / 2, height / 2 + 0.36 * size);
+        context.globalAlpha = 1;
+      }
     };
 
     let frame = 0;
@@ -114,7 +123,7 @@ export function Curtain() {
     const grow = (now: number) => {
       begin ||= now;
       const t = Math.min(1, (now - begin) / time);
-      draw(small * Math.pow(full / small, ease(t)));
+      draw(small * Math.pow(full / small, ease(t)), opening ? Math.max(0, 1 - (now - begin) / 320) : 0);
       if (t < 1) frame = requestAnimationFrame(grow);
       else if (opening) setState("gone");
       else {
@@ -122,7 +131,7 @@ export function Curtain() {
         router.push(goal.current!);
       }
     };
-    draw(small);
+    draw(small, opening ? 1 : 0);
     frame = requestAnimationFrame(grow);
     return () => cancelAnimationFrame(frame);
   }, [state, router]);
@@ -146,11 +155,19 @@ export function Curtain() {
       window.dispatchEvent(new Event("loader:open"));
       setState(still() ? "gone" : "opening");
     };
-    // The drawing is finished once before the window opens, unless the visitor asked for a certain part of the page.
+    // The letters are always drawn and full before the window opens.
+    let filling: Animation | undefined;
+    const fill = () => {
+      const plate = cover.current;
+      if (!plate || still()) return open();
+      if (filling) return;
+      const now = getComputedStyle(plate).transform;
+      filling = plate.animate([{ transform: now }, { transform: "translateY(-1.1em)" }], { duration: 420, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
+      filling.onfinish = open;
+    };
     const wait = () => {
-      const least = travelling ? 900 : window.location.hash || window.scrollY > 50 ? 300 : 1700;
       window.clearTimeout(timer);
-      timer = window.setTimeout(open, Math.max(0, least - (performance.now() - started)));
+      timer = window.setTimeout(fill, Math.max(0, (travelling ? 550 : 950) - (performance.now() - started)));
     };
     const needsScene = document.querySelector("canvas[data-stage]");
     if (!needsScene || root.dataset.scene === "ready" || root.dataset.scene === "off") wait();
@@ -159,6 +176,7 @@ export function Curtain() {
     return () => {
       window.clearTimeout(timer);
       window.clearTimeout(latest);
+      if (filling) filling.onfinish = null;
       window.removeEventListener("scene:ready", wait);
       delete root.dataset.loader;
     };
@@ -169,9 +187,12 @@ export function Curtain() {
     <div className="loader fixed inset-0 z-50" data-state={state} role="status">
       <span className="sr-only">Loading</span>
       {state === "drawing" ? (
-        <svg aria-hidden="true" className="size-full bg-accent">
-          <text x="50%" y="50%" dy="0.36em" textAnchor="middle" className="loader-letters loader-lines">{initials}</text>
-        </svg>
+        <div aria-hidden="true" className="loader-letters relative size-full overflow-hidden bg-accent">
+          <svg className="absolute inset-0 size-full"><text x="50%" y="50%" dy="0.36em" textAnchor="middle" fill="var(--on-accent)">{initials}</text></svg>
+          {/* In the colour of the background. It moves up and uncovers the full letters. */}
+          <span ref={cover} className="loader-cover" />
+          <svg className="absolute inset-0 size-full"><text x="50%" y="50%" dy="0.36em" textAnchor="middle" className="loader-lines">{initials}</text></svg>
+        </div>
       ) : (
         <canvas ref={picture} aria-hidden="true" className="loader-letters size-full" />
       )}

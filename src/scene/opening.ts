@@ -132,6 +132,7 @@ export function startOpening({ canvas, site, settings, theme, fonts, reducedMoti
   const look = new Vector3();
   let loaded = false;
   let first = true;
+  let calm = 0;
   let clock = 0;
   let mix = 0;
   let slowFrames = 0;
@@ -197,9 +198,13 @@ export function startOpening({ canvas, site, settings, theme, fonts, reducedMoti
 
     renderer.setRenderTarget(null);
     renderer.render(scene, camera);
-    if (first && (loaded || now > 6000)) {
-      first = false;
-      onReady();
+    // The window opens once the picture is there and runs smoothly.
+    if (first) {
+      calm = loaded && elapsed < 0.035 ? calm + 1 : 0;
+      if (calm > 3 || now > 6000) {
+        first = false;
+        onReady();
+      }
     }
   };
 
@@ -219,11 +224,15 @@ export function startOpening({ canvas, site, settings, theme, fonts, reducedMoti
     // The footer and the two profiles need the finished figure. The loading screen hides the short pause this takes.
     void figure.cut();
   });
-  renderer.compile(scene, camera);
-  const stop = runFrames(canvas, render, () => film.pause());
+  let stop: (() => void) | undefined;
+  let removed = false;
+  void Promise.all([figure.warm(), renderer.compileAsync(scene, camera)]).then(() => {
+    if (!removed) stop = runFrames(canvas, render, () => film.pause());
+  });
 
   return () => {
-    stop();
+    removed = true;
+    stop?.();
     observer.disconnect();
     window.removeEventListener("pointermove", onPointerMove);
     document.removeEventListener("pointerout", onPointerOut);
