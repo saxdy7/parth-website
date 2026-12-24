@@ -1,5 +1,5 @@
 // The opening picture. "Raw" is the photo as flat camera footage on grey paper.
-// "Finished" is the graded photo with the headphones on, in front of the accent colour.
+// "Finished" is the graded photo in front of the accent colour.
 // The mouse, and later the scroll, turn one into the other.
 
 const noise = /* glsl */ `
@@ -42,8 +42,6 @@ export const trailFragment = /* glsl */ `
 export const portraitFragment = /* glsl */ `
   uniform sampler2D uPhoto;
   uniform sampler2D uVolume;    // soft height of the figure, made from its outline
-  uniform sampler2D uSolid;     // headphones
-  uniform sampler2D uGhost;     // their outline
   uniform sampler2D uTrail;
   uniform vec4 uRect;           // where the photo is in the window: x, y, width, height
   uniform vec2 uLean;
@@ -83,7 +81,6 @@ export const portraitFragment = /* glsl */ `
     vec2 shift = uLean * (volume - 0.35) * 0.014;
     vec4 photo = texture2D(uPhoto, clamp(uv + shift, 0.0, 1.0));
     photo.a *= inside * uReady;
-    vec2 at = vUv + shift * uRect.zw;
 
     // ---- how finished is this spot
     vec2 p = vUv * vec2(uAspect, 1.0);
@@ -105,20 +102,11 @@ export const portraitFragment = /* glsl */ `
     vec3 flat_ = mix(vec3(l), c, 0.30) * 0.60 + vec3(0.205, 0.215, 0.215);
     vec3 graded = mix(vec3(l), c, 1.22);
     graded = mix(graded, graded * graded * (3.0 - 2.0 * graded), 0.62);
-    vec4 solid = texture2D(uSolid, at);
-    float shade = textureLod(uSolid, at + vec2(-0.006 / uAspect, 0.012), 4.2).a;
-    graded *= 1.0 - 0.55 * shade * (1.0 - solid.a);
 
     raw = mix(raw, flat_, photo.a);
-    float outline = texture2D(uGhost, at).a * uReady;
-    raw = mix(raw, mix(toGamma(uInk), vec3(1.0), photo.a * 0.92), clamp(outline, 0.0, 1.0) * 0.8);
-
     finished = mix(finished, graded, photo.a);
-    vec3 phones = solid.a > 0.001 ? toGamma(solid.rgb / solid.a) : vec3(0.0);
-    phones = phones / (1.0 + max(phones - 0.86, 0.0));
-    finished = mix(finished, phones, solid.a * uReady);
     if (uCut > 0.5) {
-      gl_FragColor = vec4(mix(graded, phones, solid.a), photo.a + solid.a * (1.0 - photo.a));
+      gl_FragColor = vec4(graded, photo.a);
       return;
     }
 

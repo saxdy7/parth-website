@@ -133,8 +133,7 @@ export function startObjects({ canvas, site, theme, peaks, reducedMotion, onRead
   const find = (name: string) => document.querySelector<HTMLElement>(`[data-object="${name}"]`);
 
   // ---- headphones, measured in pixels
-  const phones = createHeadphones(renderer, { band: 1.62, head: [1, 1, 1] }, { accent: theme.colors.accent, shell: theme.colors.paper });
-  phones.head.visible = false;
+  const phones = createHeadphones(renderer, { band: 1.62 }, { accent: theme.colors.accent, shell: theme.colors.paper });
   phones.rig.children[0].position.y = -0.52;
   const pose = new Group();
   pose.add(phones.rig);

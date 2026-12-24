@@ -30,11 +30,13 @@ export type Site = {
   description: string;
   /** 1200 x 630 image for link previews. */
   ogImage: string;
+  /** One colour on a transparent background. It takes the colour of the text around it. */
+  logo: { src: string; aspect: number };
   /** Order of the sections. Delete a line to hide that section. */
   sections: SectionId[];
   /** The one label used for every "contact me" button. */
   contactLabel: string;
-  /** Links in the full-screen menu. film: slug of the project shown beside the link. Four look best. */
+  /** Links in the full-screen menu. film: slug of the project shown beside the link. Four or six look best. */
   menu: { href: string; label: string; film: string }[];
   /** Drawn by hand over the opening picture and in the footer. Your first name works well. */
   signature: string;
@@ -78,15 +80,13 @@ export type Site = {
     /** Exactly four: loose pieces, a cut, colour, every format. */
     steps: [Step, Step, Step, Step];
   };
-  /** One big sentence, then a strip of pictures that passes sideways. */
+  /** One big sentence, then the founder beside the name, two paragraphs and the facts. */
   about: {
     title: string;
-    /** Two short paragraphs. They stand between the pictures. */
+    /** Two short paragraphs. The first one is set larger. */
     paragraphs: [string, string];
     portrait: { src: string; alt: string };
     facts: { value: string; label: string }[];
-    /** Slugs of the projects whose pictures are in the strip. Exactly six. */
-    films: [string, string, string, string, string, string];
   };
   /** The raw and the finished portrait face each other. Each side leads somewhere. */
   sides: { raw: Side; finished: Side; /** Drawn over the finished side. */ word: string };
@@ -105,10 +105,12 @@ export type Site = {
     intro: string;
     email: string;
     phone?: string;
-    /** Digits only, with country code. Leave out to hide the WhatsApp link. */
+    /** Digits only, with country code. Leave out to hide the WhatsApp links. */
     whatsapp?: string;
-    projectTypes: string[];
-    budgets: string[];
+    address?: string;
+    /** What visitors can choose in the form. */
+    services: string[];
+    /** Instagram and so on. Also shown in the menu and the footer. */
     socials: Link[];
   };
   footer: { line: string };
@@ -118,15 +120,21 @@ export type Site = {
     word: string;
     title: string;
     intro: string;
+    /** The year the agency started. */
+    started: string;
     /** The headphones land on this sentence. */
     statement: string;
     listTitle: string;
     /** The clock that runs down while you scroll. */
     firstCut: { hours: number; word: string; title: string; text: string };
-    /** The line is the sound of your showreel. Run `npm run waveform` after changing the video. */
+    /** The line is the sound of the film behind the showreel button. Run `npm run waveform` after changing it. */
     sound: { title: string; text: string };
   };
+  /** The page at /case-studies. film: slug of the project, stills: names of the pictures in public/media/stills. */
+  cases: { title: string; intro: string; items: Case[] };
 };
+
+export type Case = { film: string; summary: string; parts: Step[]; stills: string[] };
 
 export type Step = { name: string; text: string };
 
@@ -148,17 +156,12 @@ export type Portrait = {
   height: number;
   /** On phones: height, and how far from the bottom the photo starts. */
   phone: { height: number; bottom: number };
-  headphones: {
+  /** Where the head is. A brush stroke circles it by itself to show that the picture reacts. */
+  head: {
     /** Point in the middle of the head, at the height of the ears. */
     at: [number, number];
     /** From there to one ear, as a part of the photo height. */
     size: number;
-    /** Degrees: nod, turn (positive looks to the right of the photo), tilt. 0, 0, 0 faces the camera. */
-    turn: [number, number, number];
-    /** Height of the band above the ears in head widths. About 1.4 for short hair, 2 for hats. */
-    band: number;
-    /** Invisible head that hides the far side: width, height, depth. */
-    head: [number, number, number];
   };
 };
 
@@ -169,7 +172,8 @@ export type Project = {
   /** Kind of work. Shown under the title and counted on /work. */
   category: string;
   client: string;
-  year: number;
+  /** Leave it out until it is confirmed. */
+  year?: number;
   description: string;
   /** Width divided by height, for example 9 / 16. */
   aspect: number;

@@ -1,118 +1,68 @@
 "use client";
 
 import Image from "next/image";
-import { motion, type MotionValue, useScroll, useTransform } from "motion/react";
-import { useEffect, useRef, useState } from "react";
-import { projects, site, theme } from "@/content";
+import { motion, useScroll, useTransform } from "motion/react";
+import { useRef } from "react";
+import { site } from "@/content";
 import { Cover } from "./Cover";
 import { Uncover } from "./Uncover";
 import { useStill } from "./use-still";
 
-/** One big sentence, then a strip that passes sideways while the page turns from dark to light. */
+/** One big sentence, then who is behind it: the portrait on one side, name, story and facts on the other. */
 export function About() {
+  const { title, paragraphs, facts } = site.about;
   return (
     <section id="about" data-section="about" className="relative bg-bg">
-      <div className="grid min-h-dvh place-items-center px-5 py-32 text-center">
-        <Cover as="h2" className="display max-w-[16ch] text-[clamp(3rem,8.4vw,10rem)] text-balance">{site.about.title}</Cover>
+      <div className="grid min-h-dvh place-items-center px-5 pb-40 pt-32 text-center">
+        <Cover as="h2" className="display max-w-[16ch] text-[clamp(3rem,8.4vw,10rem)] text-balance">{title}</Cover>
       </div>
-      <Strip />
+      <div className="paper about-panel relative">
+        <div data-light="" className="absolute inset-0" />
+        <div className="wrap relative grid gap-x-8 gap-y-12 pb-20 pt-6 md:grid-cols-12 md:pb-10 md:pt-0">
+          <Portrait />
+          <div className="md:col-span-6 md:col-start-7">
+            <div className="flex flex-col justify-center gap-6 md:min-h-dvh md:gap-8 md:py-24">
+              <Cover as="h3" className="display text-[clamp(2.75rem,5.6vw,6.5rem)]">{site.name}</Cover>
+              <Cover className="max-w-[30ch] text-[clamp(1.3rem,2vw,2.1rem)] font-medium leading-[1.2] tracking-[-0.02em]">{paragraphs[0]}</Cover>
+              <Cover className="max-w-[46ch] text-[1.0625rem] leading-relaxed text-muted">{paragraphs[1]}</Cover>
+            </div>
+            <dl className="mt-12 md:mt-0 md:pb-24">
+              {facts.map((fact) => (
+                <div key={fact.label} className="about-fact">
+                  <dt className="order-2 pb-1 text-lg leading-snug md:text-xl md:leading-snug">{fact.label}</dt>
+                  <dd className="display whitespace-nowrap text-[clamp(3.5rem,8vw,9rem)]"><Cover as="span" className="inline-block">{fact.value}</Cover></dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
 
-function Strip() {
-  const { paragraphs, portrait, facts, films } = site.about;
+/** The photo stays beside the text. It starts as raw grey footage, and scrolling pulls the finished colours over it. */
+function Portrait() {
+  const { portrait } = site.about;
   const box = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLDivElement>(null);
   const still = useStill();
-  const [distance, setDistance] = useState(0);
-  const { scrollYProgress } = useScroll({ target: box, offset: ["start start", "end end"] });
-
-  useEffect(() => {
-    const strip = track.current!;
-    const measure = () => setDistance(Math.max(0, strip.scrollWidth - window.innerWidth));
-    const observer = new ResizeObserver(measure);
-    observer.observe(strip);
-    observer.observe(document.documentElement);
-    return () => observer.disconnect();
-  }, []);
-
-  const x = useTransform(scrollYProgress, (value) => -value * distance);
-  // A function on purpose: with number ranges the browser would run it on its own timeline, which starts too early here.
-  const paper = useTransform(scrollYProgress, (value) => Math.min(1, Math.max(0, (value - 0.36) / 0.2)));
-  const ink = useTransform(scrollYProgress, [0.42, 0.52], [theme.colors.text, theme.colors.background]);
-  const quiet = useTransform(scrollYProgress, [0.42, 0.52], [theme.colors.muted, "#4a5052"]);
-  const film = (index: number) => {
-    const project = projects.find((item) => item.slug === films[index])!;
-    return { src: project.poster, alt: `Still from ${project.title}` };
-  };
-  const place = { progress: scrollYProgress, distance };
-
-  if (still) {
-    return (
-      <div className="wrap grid gap-10 pb-28 md:grid-cols-2">
-        {paragraphs.map((text) => <p key={text} className="text-xl leading-relaxed">{text}</p>)}
-        <Facts facts={facts} />
+  const { scrollYProgress } = useScroll({ target: box, offset: ["start 0.45", "end end"] });
+  const raw = useTransform(scrollYProgress, (value) => (still ? 0 : 100 - Math.min(1, value / 0.8) * 100));
+  const clip = useTransform(raw, (value) => `inset(0 0 ${value}% 0)`);
+  const line = useTransform(raw, (value) => `${100 - value}%`);
+  const picture = "object-cover object-[60%_35%]";
+  const sizes = "(max-width: 768px) 92vw, 44vw";
+  return (
+    <div ref={box} className="md:col-span-5">
+      <div className="md:sticky md:top-20">
+        <Uncover className="aspect-4/5 md:aspect-auto md:h-[calc(100dvh-7rem)]">
+          <Image src={portrait.src} alt={portrait.alt} fill sizes={sizes} className={`${picture} contrast-75 grayscale`} />
+          <motion.div style={{ clipPath: clip }} className="absolute inset-0">
+            <Image src={portrait.src} alt="" fill sizes={sizes} className={picture} />
+          </motion.div>
+          <motion.span aria-hidden="true" style={{ top: line }} className="absolute inset-x-0 h-1 -translate-y-1/2 bg-accent" />
+        </Uncover>
       </div>
-    );
-  }
-  return (
-    <div ref={box} style={{ height: `calc(100dvh + ${distance}px)` }} className="relative min-h-[300vh]">
-      <div data-light="" style={{ top: distance * 0.47 }} className="absolute inset-x-0 bottom-0" />
-      <motion.div className="sticky top-0 h-dvh overflow-hidden" style={{ color: ink, "--muted": quiet } as never}>
-        <motion.div style={{ opacity: paper }} className="absolute inset-0 bg-paper" />
-        <motion.div ref={track} style={{ x }} className="absolute inset-y-0 left-0 w-[285vw] max-md:w-[660vw]">
-          <Still {...place} {...film(0)} depth={0.05} tint className="left-[8%] top-[17%] h-[30%] aspect-4/5 max-md:left-[4%]" />
-          <Quote {...place} depth={0.02} className="left-[8%] top-[62%] max-md:left-[3%]">{paragraphs[0]}</Quote>
-          <Still {...place} {...film(1)} depth={-0.03} className="left-[23%] top-[24%] h-[62%] aspect-[1.12] max-md:left-[17%] max-md:h-[44%]" />
-          <Still {...place} {...film(2)} depth={0.09} tint className="left-[47%] top-[12%] h-[26%] aspect-square max-md:left-[34%]" />
-          <Still {...place} {...film(3)} depth={-0.05} className="left-[43%] top-[52%] h-[36%] aspect-4/5 max-md:left-[32%] max-md:top-[56%] max-md:h-[30%]" />
-          <Still {...place} src={portrait.src} alt={portrait.alt} depth={0.01} className="left-[57%] top-[11%] h-[70%] aspect-[0.82] max-md:left-[47%] max-md:h-[52%]" />
-          <Quote {...place} depth={0.01} className="left-[57%] top-[84%] max-md:left-[47%] max-md:top-[69%]">{paragraphs[1]}</Quote>
-          <Still {...place} {...film(4)} depth={-0.07} tint className="left-[77%] top-[14%] h-[30%] aspect-[1.4] max-md:left-[66%]" />
-          <Drift {...place} depth={0.03} className="left-[78%] top-[56%] max-md:left-[65%]"><Facts facts={facts} /></Drift>
-          <Still {...place} {...film(5)} depth={-0.02} className="left-[92%] top-[20%] h-[50%] aspect-3/4 max-md:left-[86%] max-md:h-[40%]" />
-        </motion.div>
-      </motion.div>
     </div>
-  );
-}
-
-type Place = { progress: MotionValue<number>; distance: number; /** How much slower or faster than the strip. */ depth: number; className: string };
-
-/** Something at its own depth: nearer things pass faster. */
-function Drift({ progress, distance, depth, className, children }: Place & { children: React.ReactNode }) {
-  const x = useTransform(progress, (value) => (value - 0.5) * distance * depth);
-  return <motion.div style={{ x }} className={`absolute ${className}`}>{children}</motion.div>;
-}
-
-function Still({ src, alt, tint, ...place }: Place & { src: string; alt: string; tint?: boolean }) {
-  return (
-    <Drift {...place}>
-      <Uncover className="size-full">
-        <Image src={src} alt={alt} fill sizes="(max-width: 768px) 70vw, 45vw" className={`object-cover ${tint ? "opacity-80 grayscale" : ""}`} />
-      </Uncover>
-    </Drift>
-  );
-}
-
-function Quote({ children, ...place }: Place & { children: string }) {
-  return (
-    <Drift {...place}>
-      <Cover className="w-[min(78vw,27rem)] text-lg leading-snug md:text-xl md:leading-snug">{children}</Cover>
-    </Drift>
-  );
-}
-
-function Facts({ facts }: { facts: { value: string; label: string }[] }) {
-  return (
-    <dl className="flex gap-10 md:gap-14">
-      {facts.map((fact) => (
-        <div key={fact.label} className="flex flex-col-reverse justify-end gap-2">
-          <dt className="max-w-[16ch] text-[0.9375rem] leading-snug text-muted">{fact.label}</dt>
-          <dd className="display whitespace-nowrap text-[clamp(2.75rem,5vw,5.5rem)]">{fact.value}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }

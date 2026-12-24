@@ -3,7 +3,7 @@
 import { Play } from "@phosphor-icons/react";
 import { motion, type MotionValue, useInView, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { type MouseEvent, useRef, useState } from "react";
-import { projects, scene, site, type ProjectWithMedia } from "@/content";
+import { credit, projects, scene, site, type ProjectWithMedia } from "@/content";
 import { between } from "@/scene/cue";
 import { Loop } from "./Loop";
 import { usePlayer } from "./Player";
@@ -85,7 +85,7 @@ function Slide({ project, index, position, on, onReach }: SlideProps) {
     openProject(project.slug);
   };
   const title = (
-    <h3 className="display" style={{ "--fit": wide ? `min(${172 / project.title.length}vw, 28dvh)` : `min(${100 / longest}vw, 27dvh)`, "--fit-phone": `min(${165 / longest}vw, 5.5rem)` } as React.CSSProperties}>
+    <h3 className="display" style={{ "--fit": wide ? `min(${172 / project.title.length}vw, 28dvh)` : `min(${165 / longest}cqw, ${100 / longest}vw, 27dvh)`, "--fit-phone": `min(${150 / longest}vw, 5.5rem)` } as React.CSSProperties}>
       <a
         href={`/work/${project.slug}`}
         className="showcase-title block outline-offset-8"
@@ -108,7 +108,7 @@ function Slide({ project, index, position, on, onReach }: SlideProps) {
   );
   const facts = (
     <div className="slide-facts">
-      <p className="font-semibold">{project.client}, {project.year}</p>
+      <p className="font-semibold">{credit(project)}</p>
       <p className="mt-1.5 max-w-[38ch] leading-snug max-md:hidden">{project.description}</p>
     </div>
   );
@@ -135,11 +135,12 @@ function Slide({ project, index, position, on, onReach }: SlideProps) {
           </motion.div>
         </>
       ) : (
-        <div className="flex h-full flex-col justify-end gap-6 px-[clamp(1.25rem,2.4vw,2.5rem)] pb-8 pt-20 md:grid md:grid-cols-[1fr_auto] md:items-center md:gap-[4vw] md:pb-0 md:pr-[7vw] md:pt-0">
+        <div className="flex h-full flex-col justify-end gap-6 px-[clamp(1.25rem,2.4vw,2.5rem)] pb-8 pt-20 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:justify-normal md:items-center md:gap-[4vw] md:pb-0 md:pr-[7vw] md:pt-0">
           <motion.div style={{ y: picture }} className="relative min-h-0 overflow-hidden rounded-card max-md:flex-1 md:order-2 md:h-[80dvh] md:w-[min(45dvh,34vw)]">
             <Loop project={project} sizes="(max-width: 768px) 92vw, 34vw" large play={on} />
           </motion.div>
-          <motion.div style={{ y: words }} className="flex flex-col gap-5 md:gap-10">
+          {/* A container, so that the title is measured against its own column and never runs out of the window. */}
+          <motion.div style={{ y: words }} className="@container flex flex-col gap-5 md:gap-10">
             {title}
             <div className="flex items-end justify-between gap-6 md:flex-col md:items-start">{facts}{watch}</div>
           </motion.div>

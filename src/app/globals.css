@@ -520,6 +520,24 @@
     clip-path: ellipse(62% 100% at 50% 100%);
     pointer-events: none;
   }
+  /* About: the light page rises in a curve over the dark one. */
+  .about-panel::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 calc(100% - 1px);
+    height: 6vw;
+    background: var(--paper);
+    clip-path: ellipse(62% 100% at 50% 100%);
+    pointer-events: none;
+  }
+  .about-fact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 13rem);
+    align-items: end;
+    gap: 1.25rem;
+    padding-block: 1.5rem 1.25rem;
+    border-top: 1px solid color-mix(in oklab, var(--ink) 24%, transparent);
+  }
   /* The light part ends in a curve, the dark page shows behind it. */
   .reels-edge {
     clip-path: ellipse(125% 100% at 50% 0%);
@@ -598,7 +616,7 @@
     display: flex;
     justify-content: center;
     gap: 0.14em;
-    font-size: clamp(3.4rem, 17vw, 23rem);
+    font-size: clamp(3.4rem, 16.5vw, 23rem);
     font-variant-numeric: tabular-nums;
   }
   .clock-unit {

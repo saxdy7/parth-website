@@ -9,8 +9,7 @@ import { Objects } from "./Objects";
 
 /** Every film on one page. The 3D objects are drawn by src/scene/object.ts. */
 export function FilmsPage() {
-  const { word, title, intro, statement, listTitle, sound } = site.films;
-  const newest = Math.max(...projects.map((project) => project.year));
+  const { word, title, intro, started, statement, listTitle, sound } = site.films;
   const big = "display text-[clamp(3rem,7vw,8.5rem)]";
   return (
     <main id="top" className="relative overflow-x-clip">
@@ -23,7 +22,7 @@ export function FilmsPage() {
         </h1>
         <div className="mt-10 md:ml-[50%] md:mt-[4vw]">
           <dl className="flex gap-10 md:gap-16">
-            {[[String(projects.length), "films"], [String(categories.length), "kinds of work"], [String(newest), "newest"]].map(([value, label]) => (
+            {[[String(projects.length), "films"], [String(categories.length), "kinds of work"], [started, "started"]].map(([value, label]) => (
               <div key={label} className="flex flex-col-reverse">
                 <dt className="text-[0.9375rem] text-muted">{label}</dt>
                 <dd className="display text-[clamp(1.75rem,2.6vw,2.75rem)]">{value}</dd>

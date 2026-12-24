@@ -1,4 +1,4 @@
-// Reads how loud the showreel is over time and writes it to src/content/waveform.json.
+// Reads how loud the film behind the showreel button is over time and writes it to src/content/waveform.json.
 // The line on /work is made from it.
 //
 //   npm run waveform
@@ -11,7 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const source = process.argv[2] ?? path.join(root, "public", "media", "showreel.mp4");
+const source = process.argv[2] ?? path.join(root, "public", "media", "projects", "sorry-sugar.mp4");
 const rate = 8000;
 const { status, stdout, stderr } = spawnSync("ffmpeg", ["-v", "error", "-i", source, "-ac", "1", "-ar", String(rate), "-f", "f32le", "-"], { maxBuffer: 1 << 29 });
 if (status !== 0 || !stdout?.length) {

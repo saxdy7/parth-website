@@ -31,10 +31,14 @@ export function validateContent() {
   site.services.items.forEach((item) => film(item.film, `site.ts, services "${item.name}"`));
   film(site.process.film, "site.ts, process.film");
   site.packages.films.forEach((slug) => film(slug, "site.ts, packages.films"));
-  site.about.films.forEach((slug) => film(slug, "site.ts, about.films"));
+  site.cases.items.forEach((item) => {
+    film(item.film, "site.ts, cases");
+    item.stills.forEach((still) => file(`/media/stills/${still}.webp`, "site.ts, cases"));
+  });
   if (scene.featured < 1) problems.push("scene.ts, featured: use at least 1");
 
   file(site.ogImage, "site.ts, ogImage");
+  file(site.logo.src, "site.ts, logo");
   site.menu.forEach((item) => film(item.film, `site.ts, menu "${item.label}"`));
   file(site.hero.portrait.src, "site.ts, hero.portrait");
   file(site.hero.film.video, "site.ts, hero.film");
