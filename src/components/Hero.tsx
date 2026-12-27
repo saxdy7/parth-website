@@ -14,7 +14,7 @@ export function Hero() {
   const [left, right] = headline;
   const half = "display max-md:text-[min(12.4vw,7.2dvh)] text-[clamp(2.4rem,5.3vw,6.75rem)] md:max-w-[29vw]";
   return (
-    <section id="hero" data-section="hero" className="hero relative h-[360vh] bg-bg text-bg motion-reduce:h-dvh">
+    <section id="hero" data-section="hero" className="hero relative h-[290vh] md:h-[360vh] bg-bg text-bg motion-reduce:h-dvh">
       {/* The bar uses dark letters while it is over this part. */}
       <div data-light="" className="hero-light absolute inset-x-0 top-0 h-[24vh]" />
       <div className="sticky top-0 h-dvh overflow-hidden">

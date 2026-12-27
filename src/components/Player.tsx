@@ -2,7 +2,7 @@
 
 import { Check, LinkSimple, X } from "@phosphor-icons/react";
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
-import { projects, site } from "@/content";
+import { credit, projects, site } from "@/content";
 
 type Clip = { title: string; note: string; video: string; poster: string; slug?: string };
 type Player = { openProject: (slug: string) => void; openShowreel: () => void };
@@ -34,7 +34,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     () => ({
       openProject: (slug) => {
         const project = projects.find((item) => item.slug === slug);
-        if (project) open({ ...project, note: `${project.client}, ${project.year}` });
+        if (project) open({ ...project, note: credit(project) });
       },
       openShowreel: () => open({ ...site.hero.showreel, note: site.name }),
     }),

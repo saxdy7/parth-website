@@ -6,14 +6,14 @@ import { Cover } from "./Cover";
 
 type Status = { kind: "idle" | "sending" | "sent" } | { kind: "error"; message: string };
 
-/** Opens the visitor's email app with the brief filled in. Used when the server can't send. */
+/** Opens the visitor's email app with the answers filled in. Used when the server can't send. */
 function mailtoLink(data: Record<string, string>) {
-  const body = `${data.message}\n\nType: ${data.type}\nBudget: ${data.budget}\nFootage: ${data.link || "none"}\n\n${data.name}\n${data.email}`;
-  return `mailto:${site.contact.email}?subject=${encodeURIComponent(`${data.type}: ${data.name}`)}&body=${encodeURIComponent(body)}`;
+  const body = `Name: ${data.name}\nPhone: ${data.phone}\nService: ${data.service}\nBudget: ${data.budget || "not given"}`;
+  return `mailto:${site.contact.email}?subject=${encodeURIComponent(`Meeting request: ${data.name}`)}&body=${encodeURIComponent(body)}`;
 }
 
 export function Contact() {
-  const { title, intro, email, phone, whatsapp, projectTypes, budgets, socials } = site.contact;
+  const { title, intro, email, phone, whatsapp, address, services, socials } = site.contact;
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -44,17 +44,18 @@ export function Contact() {
 
   const link = "w-fit py-1 underline decoration-text/35 decoration-[1.5px] underline-offset-[0.2em] transition-colors hover:decoration-accent";
   return (
-    <section id="contact" data-section="contact" className="relative bg-bg pb-[calc(7vw+7rem)] pt-28 md:pt-40">
+    <section id="contact" data-section="contact" className="relative bg-bg pb-[calc(7vw+7rem)] pt-20 md:pt-40">
       <div className="px-[clamp(1.25rem,2.4vw,2.5rem)]">
         <Cover as="h2" className="display text-[clamp(3.4rem,13.4vw,17rem)] leading-[0.84]">{title}</Cover>
       </div>
-      <div className="wrap mt-16 grid gap-x-10 gap-y-16 md:mt-28 lg:grid-cols-12">
+      <div className="wrap mt-10 grid gap-x-10 gap-y-12 md:mt-28 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <p className="max-w-[26ch] text-xl leading-snug">{intro}</p>
           <ul className="mt-8 grid gap-1 text-lg">
             <li className="grid"><a className={link} href={`mailto:${email}`}>{email}</a></li>
             {phone && <li className="grid"><a className={link} href={`tel:${phone.replace(/[^+\d]/g, "")}`}>{phone}</a></li>}
             {whatsapp && <li className="grid"><a className={link} href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}
+            {address && <li className="py-1">{address}</li>}
           </ul>
           <ul className="mt-6 flex flex-wrap gap-x-6 text-muted">
             {socials.map((social) => (
@@ -63,21 +64,13 @@ export function Contact() {
           </ul>
         </div>
 
-        <form onSubmit={submit} className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
+        <form onSubmit={submit} className="grid gap-x-10 gap-y-6 sm:grid-cols-2 sm:gap-y-9 lg:col-span-7 lg:col-start-6">
           <Field label="Your name"><input className="field" name="name" autoComplete="name" required maxLength={120} /></Field>
-          <Field label="Email"><input className="field" name="email" type="email" autoComplete="email" required maxLength={200} /></Field>
-          <Field label="Project type">
-            <select className="field" name="type">{projectTypes.map((type) => <option key={type}>{type}</option>)}</select>
+          <Field label="Phone number"><input className="field" name="phone" type="tel" autoComplete="tel" required minLength={7} maxLength={30} pattern="[0-9+\(\) \-]{7,}" title="Digits, spaces, + and - only" /></Field>
+          <Field label="Service">
+            <select className="field" name="service">{services.map((service) => <option key={service}>{service}</option>)}</select>
           </Field>
-          <Field label="Budget">
-            <select className="field" name="budget" defaultValue={budgets.at(-1)}>{budgets.map((budget) => <option key={budget}>{budget}</option>)}</select>
-          </Field>
-          <Field label="Link to footage or a reference (optional)" wide>
-            <input className="field" name="link" type="url" placeholder="https://" maxLength={500} />
-          </Field>
-          <Field label="What are you making?" wide>
-            <textarea className="field min-h-32 resize-y" name="message" required maxLength={4000} />
-          </Field>
+          <Field label="Budget (optional)"><input className="field" name="budget" maxLength={80} /></Field>
           {/* Hidden from people, filled in by spam bots. */}
           <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px]" />
           <div className="flex flex-wrap items-center gap-5 sm:col-span-2">
@@ -85,7 +78,7 @@ export function Contact() {
               {status.kind === "sending" ? "Sending" : "Send message"}
             </button>
             <p role="status" className="min-w-0 flex-1 leading-relaxed">
-              {status.kind === "sent" && "Thanks, your message is in. I will reply by email."}
+              {status.kind === "sent" && "Thanks, your message is in. We will call you back."}
               {status.kind === "error" && status.message}
             </p>
           </div>

@@ -1,4 +1,4 @@
-// The finished portrait on a transparent background, with the headphones on.
+// The finished portrait on a transparent background.
 // The 3D makes it once from your photo; the page shows it in the footer and beside the raw one.
 
 let address: string | null = null;

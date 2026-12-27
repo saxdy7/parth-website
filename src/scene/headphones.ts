@@ -1,6 +1,6 @@
 import {
   BackSide, BoxGeometry, BufferAttribute, BufferGeometry, Color, DoubleSide, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PMREMGenerator,
-  Scene, ShaderMaterial, SphereGeometry, type Texture, TorusGeometry, Vector2, type WebGLRenderer,
+  Scene, SphereGeometry, type Texture, TorusGeometry, Vector2, type WebGLRenderer,
 } from "three";
 
 // The headphones are built here in code, so there is no model file to load.
@@ -69,36 +69,9 @@ function studio(renderer: WebGLRenderer, accent: Color): Texture {
   return texture;
 }
 
-const ghostVertex = /* glsl */ `
-  varying vec3 vNormal2;
-  varying vec3 vLocal;
-  varying float vHeight;
-  void main() {
-    vNormal2 = normalize(normalMatrix * normal);
-    vLocal = position;
-    vHeight = (modelMatrix * vec4(position, 1.0)).y;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-/** Only the outline, plus a bright band that travels down like a scanner. */
-const ghostFragment = /* glsl */ `
-  uniform float uScan;     // world height of the band
-  uniform float uSize;
-  varying vec3 vNormal2;
-  varying float vHeight;
-  void main() {
-    float edge = pow(1.0 - abs(normalize(vNormal2).z), 2.6);
-    float d = (vHeight - uScan) / uSize;
-    float band = exp(-d * d * 2.2);
-    gl_FragColor = vec4(vec3(1.0), edge * (0.3 + band * 1.1));
-  }
-`;
-
 export type HeadphonesFit = {
   /** Height of the band above the ears, in half head widths. Higher for hats and big hair. */
   band: number;
-  /** Shape of the hidden head that covers the far side: width, height, depth. */
-  head: [number, number, number];
 };
 
 export function createHeadphones(renderer: WebGLRenderer, fit: HeadphonesFit, colors: { accent: string; shell: string }) {
@@ -161,42 +134,16 @@ export function createHeadphones(renderer: WebGLRenderer, fit: HeadphonesFit, co
     group.add(cup);
   }
 
-  // ---- a head nobody sees: it hides what is behind it
-  const mask = new MeshBasicMaterial({ colorWrite: false });
-  const head = new Mesh(new SphereGeometry(1, 48, 32), mask);
-  head.scale.set(...fit.head);
-  head.position.y = fit.band - fit.head[1] - 0.06;
-  head.renderOrder = -1;
-
-  const ghost = new ShaderMaterial({
-    vertexShader: ghostVertex, fragmentShader: ghostFragment, transparent: true, depthWrite: false, side: DoubleSide,
-    uniforms: { uScan: { value: 2 }, uSize: { value: 0.1 } },
-  });
-
   const rig = new Group();
-  rig.add(group, head);
-
-  const parts: [Mesh, Mesh["material"]][] = [];
-  group.traverse((item) => {
-    if (item instanceof Mesh) parts.push([item, item.material]);
-  });
+  rig.add(group);
 
   return {
     rig,
-    ghost,
-    /** The hidden head. Without it the far side can be seen. */
-    head,
-    /** Switches between the outline and the real thing. */
-    show(outline: boolean) {
-      for (const [mesh, material] of parts) mesh.material = outline ? ghost : material;
-    },
     dispose() {
       rig.traverse((item) => {
         if (item instanceof Mesh) item.geometry.dispose();
       });
       materials.forEach((material) => material.dispose());
-      mask.dispose();
-      ghost.dispose();
       environment.dispose();
     },
   };

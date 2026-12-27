@@ -23,11 +23,11 @@ export function Sides() {
   return (
     <section ref={box} id="sides" data-section="sides" className="paper relative overflow-hidden">
       <div data-light="" className="absolute inset-0" />
-      <div className="relative grid min-h-dvh items-center max-md:pb-[86vw] max-md:pt-24">
+      <div className="relative grid items-center md:min-h-dvh max-md:pb-[86vw] max-md:pt-14">
         <motion.div style={{ x: left }} className="absolute bottom-0 left-0 h-[84%] max-md:h-auto max-md:w-[88vw]">
           <Image src={portrait.src} alt="" width={860} height={Math.round(860 / portrait.aspect)} sizes="60vw" className="side-raw h-full w-auto max-w-none -translate-x-[37%] max-md:w-full max-md:-translate-x-[34%]" />
         </motion.div>
-        <motion.div style={{ x: right }} className="absolute bottom-0 right-0 h-[93.3%] max-md:h-auto max-md:w-[88vw]">
+        <motion.div style={{ x: right }} className="absolute bottom-0 right-0 h-[84%] max-md:h-auto max-md:w-[88vw]">
           <Finished sizes="60vw" className="h-full translate-x-[37%] -scale-x-100 max-md:h-auto max-md:w-full max-md:translate-x-[34%]" />
         </motion.div>
         <div className="relative z-10 mx-auto grid max-md:px-5 grid-cols-2 gap-5 md:gap-12">

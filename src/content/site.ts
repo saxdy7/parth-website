@@ -1,46 +1,51 @@
 import type { Site } from "./types";
 
-// PLACEHOLDER CONTENT: these are Sandeep Mamidala's details.
-// Replace everything in this file with your own before you go live.
+// All texts of the site, from the brief of Still Human (December 2026).
+// Reviews, results, client logos and Instagram are left out until there are real ones to show.
 
 export const site: Site = {
-  name: "Sandeep Mamidala",
-  role: "Video editor and motion designer",
+  name: "Still Human",
+  role: "Social media and creative content agency",
   url: "https://parth-video-portfolio.vercel.app",
   description:
-    "Video editor and motion designer. Performance reels, event films, spec ads and SaaS promos for brands and creators.",
+    "Still Human is a social media and creative content agency in Gurgaon. Video editing, AI videos, content planning and social media management.",
   ogImage: "/media/og.jpg",
+  logo: { src: "/media/logo.webp", aspect: 725 / 317 },
 
-  sections: ["hero", "about", "sides", "compare", "work", "services", "process", "packages", "tools", "reels", "contact"],
-  contactLabel: "Start a project",
+  sections: ["hero", "about", "sides", "work", "services", "process", "packages", "tools", "reels", "contact"],
+  contactLabel: "Book a meeting",
 
   menu: [
-    { href: "/", label: "Home", film: "cultural-fest" },
-    { href: "/work", label: "Films", film: "concert-aftermovie" },
-    { href: "/#services", label: "Services", film: "superbike-stunts" },
-    { href: "/#about", label: "About", film: "fashion-walk" },
+    { href: "/", label: "Home", film: "sorry-sugar" },
+    { href: "/#about", label: "About Us", film: "claude-promo" },
+    { href: "/#services", label: "Services", film: "camera-ready" },
+    { href: "/work", label: "Our Work", film: "lab-grown-diamonds" },
+    { href: "/case-studies", label: "Case Studies", film: "slate-academy" },
+    { href: "/#contact", label: "Contact Us", film: "why-editing-works" },
   ],
-  signature: "Sandeep",
+  signature: "Human",
 
   hero: {
-    headline: ["Cuts that *keep*", "people *watching*"],
-    intro: "Performance reels, event films and product promos, edited for brands and creators.",
+    headline: ["Not a *robot*", "in this *AI era.*"],
+    intro: "We plan, shoot, edit and run social media for brands, doctors, startups and creators.",
     portrait: {
-      src: "/media/portrait-cutout.webp",
-      alt: "The editor in a bucket hat and sunglasses, resting a hand on the chin",
-      aspect: 860 / 690,
-      centre: 0.585,
+      src: "/media/people/gourav.webp",
+      alt: "Gourav Tehri, founder of Still Human, smiling with a hand on his chin",
+      aspect: 733 / 854,
+      centre: 0.6,
       height: 0.93,
       phone: { height: 0.6, bottom: 0.3 },
-      headphones: { at: [0.552, 0.688], size: 0.145, turn: [4, 50, -4], band: 1.98, head: [0.95, 1.75, 1.2] },
+      head: { at: [0.63, 0.7], size: 0.15 },
     },
     rows: ["Raw footage in", "Finished films out"],
-    film: { video: "/media/hero.mp4", poster: "/media/hero.webp", aspect: 2.2 },
+    // Made by still-human/tools/opening_wall.py: five of the vertical edits side by side.
+    film: { video: "/media/opening-films.mp4", poster: "/media/opening-films.webp", aspect: 1920 / 886 },
+    // Until there is a showreel, the button plays the strongest film.
     showreel: {
-      title: "Showreel 2026",
-      video: "/media/showreel.mp4",
-      poster: "/media/showreel.webp",
-      label: "Play showreel",
+      title: "Sorry Sugar",
+      video: "/media/projects/sorry-sugar.mp4",
+      poster: "/media/projects/sorry-sugar.webp",
+      label: "Watch our film",
     },
     workLabel: "See the work",
   },
@@ -52,99 +57,73 @@ export const site: Site = {
     allLabel: "All films",
   },
 
-  compare: {
-    title: "Same shot, before and *after*",
-    intro: "Drag across the frame. The grade, grain, dispersion and type were all added in the edit.",
-    before: {
-      src: "/media/compare/before.jpg",
-      alt: "Unedited photo of a person walking up a grassy hill under a large cloud",
-      label: "Raw",
-    },
-    after: {
-      src: "/media/compare/after.jpg",
-      alt: "The same photo with a teal grade, film grain, a dispersion effect and a handwritten quote",
-      label: "Edited",
-    },
-  },
-
   services: {
-    title: "What I can *take on*",
+    title: "What we can *take on*",
     items: [
       {
-        name: "Reels and shorts",
-        text: "Vertical edits for Instagram, TikTok and YouTube Shorts, built around the first two seconds.",
-        includes: ["Hook and pacing", "Animated captions", "Sound design", "Speed ramps and match cuts"],
-        film: "fashion-walk",
+        name: "Social media management",
+        text: "We plan the month, make the posts, put them up on time and look after the page.",
+        includes: ["Content strategy", "Content calendar", "Posting", "Reels, posts, stories", "Page handling", "One brand look"],
+        film: "slate-academy",
       },
       {
-        name: "Event films",
-        text: "Aftermovies and recaps cut to the music, from fests and concerts to brand nights.",
-        includes: ["Story from raw rushes", "Beat-matched editing", "Colour grade", "Vertical cutdowns"],
-        film: "concert-aftermovie",
+        name: "Video editing",
+        text: "From raw clips to a finished film: reels, YouTube videos, ads and brand stories.",
+        includes: ["Reels and shorts", "YouTube videos", "Ad editing", "Cinematic edits", "Brand videos", "Promos"],
+        film: "camera-ready",
       },
       {
-        name: "Product and SaaS videos",
-        text: "Motion design that shows what the software does without a screen recording.",
-        includes: ["UI animation", "Feature callouts", "Kinetic type", "Voice-over sync"],
-        film: "claude-promo",
+        name: "AI video creation",
+        text: "Scenes no camera could reach, planned and directed by people.",
+        includes: ["AI films", "Visual concepts", "AI-assisted ads", "Made for one brand"],
+        film: "sorry-sugar",
       },
       {
-        name: "Long-form and podcasts",
-        text: "Interviews, YouTube videos and podcasts, plus the short clips that promote them.",
-        includes: ["Structure and trims", "B-roll", "Audio clean-up", "Clip packages"],
-        film: "surviving-ai",
-      },
-      {
-        name: "Motion graphics",
-        text: "Titles, transitions, tracked text and logo reveals made in After Effects.",
-        includes: ["3D camera tracking", "Logo reveals", "Title packs", "Lower thirds"],
-        film: "saas-intro",
+        name: "Design and shoots",
+        text: "Everything around the video, in the same style as the video.",
+        includes: ["Graphic design", "Photo editing", "Thumbnails", "Posts and banners", "Shoots", "Video production"],
+        film: "why-editing-works",
       },
     ],
   },
 
   process: {
     title: "How a project *runs*",
-    film: "cultural-fest",
+    film: "sorry-sugar",
     steps: [
-      { name: "Brief", text: "You send footage, references and the goal. I come back with questions and a plan." },
-      { name: "First cut", text: "Story, pacing and music. Usually with you within 24 to 48 hours." },
-      { name: "Polish", text: "Your notes go in, then motion graphics, colour and sound design." },
-      { name: "Delivery", text: "Masters in every size you need, up to 4K, ready to publish." },
+      { name: "Meeting", text: "We talk about your brand, your goals, your audience and the budget." },
+      { name: "Plan", text: "You get a content plan and a creative direction before we make anything." },
+      { name: "Create", text: "We create, edit and design. You review it, and your changes go in." },
+      { name: "Publish", text: "We deliver the final files or post them for you. If you want, we keep running the page." },
     ],
   },
 
   about: {
-    title: "I turn raw footage into *stories* people watch to the *end*.",
+    title: "Everyone has *AI* in their hands. Still, *human taste* matters most.",
     paragraphs: [
-      "I am a freelance video editor and motion designer from Telangana, India, working remotely with clients everywhere.",
-      "Most weeks I am cutting reels for brands, event films from campus shows, and product promos built in After Effects and Remotion.",
+      "Still Human started around 2025 as a small video-editing venture in Gurgaon. Today we also plan content, make AI videos and run social media.",
+      "Gourav Tehri founded the agency and looks after our clients. We do not promise two million followers in six months. We promise fresh ideas, full effort and straight answers.",
     ],
-    portrait: { src: "/media/portrait.jpg", alt: "Portrait of the editor in a bucket hat and sunglasses, sitting beside a camera" },
-    facts: [
-      { value: "45+", label: "reels delivered for one study-abroad brand" },
-      { value: "24-48h", label: "to a first cut" },
-      { value: "4K", label: "master delivery" },
-    ],
-    films: ["studio-reel", "concert-aftermovie", "fashion-walk", "superbike-stunts", "cultural-fest", "car-drift"],
+    portrait: { src: "/media/people/gourav.jpg", alt: "Gourav Tehri, founder of Still Human, in a dark blue shirt and glasses" },
+    clients: { title: "We work with", items: ["Brands", "Doctors", "Startups", "Creators"] },
   },
 
   sides: {
-    raw: { title: "Raw *footage*", text: "What happens between your upload and the first cut.", href: "/#process" },
+    raw: { title: "Raw *footage*", text: "What happens between our first meeting and the finished film.", href: "/#process" },
     finished: { title: "Finished *films*", text: "Every edit in one list, with sound.", href: "/work" },
     word: "cut",
   },
 
   tools: {
-    title: "Tools I *cut* with",
-    intro: "Edits in Premiere Pro, motion in After Effects, colour in DaVinci Resolve.",
+    title: "Tools we *use*",
+    intro: "Edits in Premiere Pro, motion in After Effects, colour in DaVinci Resolve, AI video in Higgsfield.",
     word: "Edit",
     items: [
       { name: "Premiere Pro", logo: "/media/tools/premiere-pro.svg" },
       { name: "After Effects", logo: "/media/tools/after-effects.svg" },
       { name: "DaVinci Resolve", logo: "/media/tools/davinci-resolve.svg" },
       { name: "Photoshop", logo: "/media/tools/photoshop.svg" },
-      { name: "CapCut", logo: "/media/tools/capcut.png" },
+      { name: "Higgsfield", logo: "/media/tools/higgsfield.png" },
     ],
   },
 
@@ -155,57 +134,68 @@ export const site: Site = {
 
   packages: {
     title: "Ways to work *together*",
-    intro: "Pick the closest fit. The final quote depends on footage and length.",
-    films: ["superbike-stunts", "myntra-spec", "car-drift"],
+    intro: "Pick the closest fit. We talk about the price in a meeting. Shoots are charged separately.",
     items: [
-      {
-        name: "Reels pack",
-        text: "A steady batch of vertical edits in one consistent style.",
-        includes: ["4 to 8 reels or shorts", "Captions and hooks", "Custom sound design", "48 hours per edit"],
-        featured: true,
-      },
-      {
-        name: "Product video",
-        text: "One polished film that explains your product.",
-        includes: ["60 to 90 second master", "UI animation", "Voice sync and mix"],
-      },
-      {
-        name: "Monthly retainer",
-        text: "Reserved editing time every month.",
-        includes: ["Agreed monthly volume", "Priority turnaround", "Short and long form"],
-      },
+      { name: "Bronze", metal: "bronze", reels: 8, text: "A steady start for one page.", includes: ["8 reels", "12 posts", "12 stories"] },
+      { name: "Silver", metal: "silver", reels: 10, text: "More reels, more posts and more stories.", includes: ["10 reels", "15 posts", "15 stories"] },
+      { name: "Gold", metal: "gold", reels: 12, text: "The most reels and stories.", includes: ["12 reels", "15 posts", "20 stories"] },
+      { name: "Custom", text: "Tell us what you need, and we put it together with you.", includes: ["Your own mix of content", "Agreed in a meeting"] },
     ],
   },
 
   contact: {
-    title: "Your video goes *here*",
-    intro: "Tell me what you are making. I reply with questions, a timeline and a quote.",
-    email: "mamidalasandeep5@gmail.com",
-    phone: "+91 94937 63769",
-    whatsapp: "919493763769",
-    projectTypes: ["Reels and shorts", "Event film", "Product or SaaS video", "Long-form or podcast", "Monthly retainer"],
-    budgets: ["Under $300", "$300 to $750", "$750 to $1,500", "Over $1,500", "Not sure yet"],
-    socials: [
-      { label: "Instagram", href: "https://www.instagram.com/s7films_/" },
-      { label: "LinkedIn", href: "https://linkedin.com/in/sandeepmamidala" },
-      { label: "GitHub", href: "https://github.com/saxdy7" },
-    ],
+    title: "Your idea goes *here*",
+    intro: "Tell us your name, your number and what you need. We call you back and set up a meeting.",
+    email: "parthkhurana216@gmail.com",
+    phone: "+91 70681 30000",
+    whatsapp: "917068130000",
+    address: "Sector 92, Gurgaon, Haryana, India",
+    services: ["Social media management", "Video editing", "AI video creation", "Design and shoots", "Bronze package", "Silver package", "Gold package", "Custom package", "Not sure yet"],
+    socials: [],
   },
 
-  footer: { line: "Got footage? Let us *finish* it." },
+  footer: { line: "Got an idea? Let us *make* it." },
 
   films: {
     word: "All",
     title: "Films",
-    intro: "Event films, reels, spec ads and motion design. Pick a title to watch it with sound.",
-    statement: "Every cut starts with the *sound*.",
+    intro: "Ads, reels, AI films and motion design. Pick a title to watch it with sound.",
+    started: "2025",
+    statement: "Something worth watching, every *time*.",
     listTitle: "The full *list*",
     firstCut: {
-      hours: 48,
-      word: "First cut",
-      title: "Footage in, first cut *out*",
-      text: "Story, pacing and music come first. Usually you see them within 24 to 48 hours.",
+      hours: 24,
+      word: "One day",
+      title: "Idea in, post *out*",
+      text: "Most social media content takes about a day, depending on the workflow and your approval. For video editing we agree on a date first.",
     },
-    sound: { title: "The *sound* of the showreel", text: "This line is the real soundtrack, from the first beat to the last." },
+    sound: { title: "The *sound* of Sorry Sugar", text: "This line is the real soundtrack, from the first beat to the last." },
+  },
+
+  cases: {
+    title: "Case *studies*",
+    intro: "Two films, and what went into each of them.",
+    items: [
+      {
+        film: "sorry-sugar",
+        summary: "A coffee ad that starts with a blind taste test and ends on a pink planet.",
+        parts: [
+          { name: "The film", text: "Two minutes and sixteen seconds for the coffee brand Sorry Sugar, made with AI video and finished in the edit." },
+          { name: "The hard part", text: "One panda has to carry the whole story: an interrogation room, a mountain, a press conference, a night street and Mars. He has to look like the same panda in all of them." },
+          { name: "The answer", text: "The coffee cup is in almost every world, so the viewer always knows what the film is about, however far it travels." },
+        ],
+        stills: ["sugar-1", "sugar-2", "sugar-3", "sugar-4"],
+      },
+      {
+        film: "lab-grown-diamonds",
+        summary: "Why lab-grown diamonds got so cheap, explained in one minute.",
+        parts: [
+          { name: "The film", text: "A vertical explainer of sixty-seven seconds, told with a voice-over in black and gold." },
+          { name: "The hard part", text: "Prices, store numbers and funding news are hard to follow when you only hear them." },
+          { name: "The answer", text: "The numbers are on screen: a price chart that draws itself, price tags on the shoppers and real news headlines. Shop footage runs through the rest." },
+        ],
+        stills: ["gems-1", "gems-2", "gems-3", "gems-4"],
+      },
+    ],
   },
 };

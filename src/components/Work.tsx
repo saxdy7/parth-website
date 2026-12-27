@@ -8,7 +8,8 @@ import { Cover } from "./Cover";
 import { Showcase } from "./Showcase";
 import { useStill } from "./use-still";
 
-const more = projects.slice(scene.featured);
+/** The rest of the films is on /work. */
+const more = projects.slice(scene.featured, scene.featured + 6);
 
 /** The first films fill the window, the others pass in two columns. */
 export function Work() {
@@ -26,11 +27,11 @@ function More() {
   const box = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: box, offset: ["start end", "end start"] });
   return (
-    <div ref={box} className="wrap grid gap-x-8 gap-y-12 py-28 md:grid-cols-12 md:py-44">
+    <div ref={box} className="wrap grid gap-x-8 gap-y-9 pb-16 pt-20 md:grid-cols-12 md:py-44">
       <div className="md:sticky md:top-[22vh] md:col-span-4 md:self-start">
         <Cover as="h2" className="title">{site.work.listTitle}</Cover>
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- the page change is animated by Curtain.tsx */}
-        <a href="/work" className="button button-line mt-8">{site.work.allLabel}</a>
+        <a href="/work" className="button button-line mt-6 md:mt-8">{site.work.allLabel}</a>
       </div>
       <div className="grid grid-cols-2 gap-4 md:col-span-8 md:gap-7">
         <Column films={more.filter((_, index) => index % 2 === 0)} progress={scrollYProgress} speed={-7} />

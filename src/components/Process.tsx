@@ -20,8 +20,8 @@ export function Process() {
   useMotionValueEvent(scrollYProgress, "change", (value) => setActive(Math.min(steps.length - 1, Math.floor(clamp01(value) * steps.length))));
 
   return (
-    <section ref={section} id="process" data-section="process" className="relative h-[430vh] bg-bg motion-reduce:h-auto">
-      <div className="wrap sticky top-0 grid h-dvh content-center gap-y-7 overflow-hidden pt-16 motion-reduce:relative motion-reduce:h-auto motion-reduce:py-28 md:grid-cols-12 md:gap-x-10">
+    <section ref={section} id="process" data-section="process" className="relative h-[340vh] md:h-[430vh] bg-bg motion-reduce:h-auto">
+      <div className="wrap sticky top-0 grid h-dvh content-center gap-y-7 overflow-hidden pt-4 md:pt-16 motion-reduce:relative motion-reduce:h-auto motion-reduce:py-28 md:grid-cols-12 md:gap-x-10">
         <Cover as="h2" className="title md:col-span-12">{title}</Cover>
         <div className="max-md:px-2 md:order-2 md:col-span-7"><Shot project={project} progress={scrollYProgress} done={still} /></div>
         <ol className="self-center md:order-1 md:col-span-5">

@@ -30,21 +30,25 @@ export function validateContent() {
   };
   site.services.items.forEach((item) => film(item.film, `site.ts, services "${item.name}"`));
   film(site.process.film, "site.ts, process.film");
-  site.packages.films.forEach((slug) => film(slug, "site.ts, packages.films"));
-  site.about.films.forEach((slug) => film(slug, "site.ts, about.films"));
+  site.packages.items.forEach(({ name }) => {
+    if (!site.contact.services.includes(`${name} package`)) problems.push(`site.ts, contact.services: add "${name} package"`);
+  });
+  site.cases.items.forEach((item) => {
+    film(item.film, "site.ts, cases");
+    item.stills.forEach((still) => file(`/media/stills/${still}.webp`, "site.ts, cases"));
+  });
   if (scene.featured < 1) problems.push("scene.ts, featured: use at least 1");
 
   file(site.ogImage, "site.ts, ogImage");
+  file(site.logo.src, "site.ts, logo");
   site.menu.forEach((item) => film(item.film, `site.ts, menu "${item.label}"`));
   file(site.hero.portrait.src, "site.ts, hero.portrait");
   file(site.hero.film.video, "site.ts, hero.film");
   file(site.hero.film.poster, "site.ts, hero.film");
   file(site.hero.showreel.video, "site.ts, hero.showreel");
   file(site.hero.showreel.poster, "site.ts, hero.showreel");
-  file(site.compare.before.src, "site.ts, compare.before");
-  file(site.compare.after.src, "site.ts, compare.after");
   file(site.about.portrait.src, "site.ts, about.portrait");
-  site.tools.items.forEach((tool) => file(tool.logo, `site.ts, tools "${tool.name}"`));
+  site.tools.items.forEach((tool) => tool.logo && file(tool.logo, `site.ts, tools "${tool.name}"`));
 
   if (problems.length) throw new Error(`Content problems in src/content:\n- ${problems.join("\n- ")}`);
 }

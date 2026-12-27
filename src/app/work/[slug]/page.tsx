@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { projects, site } from "@/content";
+import { Logo } from "@/components/Logo";
+import { credit, projects, site } from "@/content";
 
 export const dynamicParams = false;
 
@@ -39,7 +40,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
           <ArrowLeft size={18} />
           All films
         </Link>
-        <Link href="/" className="py-2 font-semibold tracking-tight [font-stretch:112%]">{site.name}</Link>
+        <Link href="/" className="py-1"><Logo className="h-10" /></Link>
       </header>
       <article className={`my-auto grid gap-8 py-8 ${tall ? "items-center md:grid-cols-[auto_minmax(0,1fr)] md:gap-16" : ""}`}>
         <video
@@ -53,7 +54,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
         />
         <div>
           <h1 className="title">{project.title}</h1>
-          <p className="mt-3 text-muted">{project.client}, {project.year}</p>
+          <p className="mt-3 text-muted">{credit(project)}</p>
           <p className="lead mt-5 max-w-[56ch]">{project.description}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-5">
             <Link href="/#contact" className="button button-solid">{site.contactLabel}</Link>

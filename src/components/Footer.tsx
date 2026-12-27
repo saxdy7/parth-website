@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { site } from "@/content";
+import { links, site } from "@/content";
 import { Cover } from "./Cover";
 import { Finished } from "./Finished";
 import { Roll } from "./Roll";
@@ -30,12 +30,12 @@ export function Footer() {
             ))}
           </nav>
           <div className={`${column} text-right`}>
-            {site.contact.socials.map((social) => (
+            {links.map((social) => (
               <a key={social.href} href={social.href} target="_blank" rel="noopener noreferrer" className={`${item} block ml-auto w-fit`}><Roll>{social.label}</Roll></a>
             ))}
           </div>
         </div>
-        <div className="pointer-events-none relative mx-auto mt-auto h-[88vw] max-md:-mx-24 max-md:flex max-md:justify-center md:absolute md:bottom-0 md:left-1/2 md:h-[64%] md:-translate-x-[58%]">
+        <div className="pointer-events-none relative mx-auto mt-auto h-[79vw] max-md:-mx-24 max-md:flex max-md:justify-center md:absolute md:bottom-0 md:left-1/2 md:h-[58%] md:-translate-x-[58%]">
           <Finished sizes="60vw" className="h-full" />
         </div>
         <a href={link("/#contact")} className="button button-solid absolute bottom-14 left-1/2 z-20 -translate-x-1/2 md:bottom-7">{site.contactLabel}</a>

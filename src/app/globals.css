@@ -283,6 +283,22 @@
   .bar[data-over="dark"] .bar-name::before {
     clip-path: inset(0 0 0 0 round var(--radius));
   }
+  @media (width < 768px) {
+    .bar {
+      transition: color 0.5s, transform 0.45s var(--ease-out-soft);
+    }
+    .bar[data-away]:not(:focus-within) {
+      transform: translateY(-110%);
+    }
+    /* Light cards and dark cards both pass under the bar, so it brings its own ground. */
+    .bar[data-past][data-over="light"] .bar-name::before {
+      background: var(--paper);
+      clip-path: inset(0 0 0 0 round var(--radius));
+    }
+    .bar[data-past][data-over="light"] .burger {
+      background: var(--paper);
+    }
+  }
   .bar[data-small] .bar-name {
     transform: scale(0.88);
   }
@@ -520,6 +536,45 @@
     clip-path: ellipse(62% 100% at 50% 100%);
     pointer-events: none;
   }
+  /* About: the light page rises in a curve over the dark one. */
+  .about-panel::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 calc(100% - 1px);
+    height: 6vw;
+    background: var(--paper);
+    clip-path: ellipse(62% 100% at 50% 100%);
+    pointer-events: none;
+  }
+  .about-client {
+    padding-block: 0.16em 0.1em;
+    border-top: 1px solid color-mix(in oklab, var(--ink) 24%, transparent);
+  }
+  /* The packages are cast in metal: flat colour with one hard-edged strip of light that crosses it. */
+  .metal {
+    position: relative;
+    overflow: hidden;
+    color: var(--on-accent);
+    background: linear-gradient(118deg, var(--metal-1), var(--metal-2) 46%, var(--metal-1) 46.2%, var(--metal-3));
+  }
+  .metal::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 34%;
+    background: var(--metal-0);
+    opacity: 0.55;
+    transform: translateX(-160%) skewX(-28deg);
+  }
+  .metal[data-metal="bronze"] { --metal-0: #edc09c; --metal-1: #cf9164; --metal-2: #c58557; --metal-3: #b77849; }
+  .metal[data-metal="silver"] { --metal-0: #ffffff; --metal-1: #c9ced1; --metal-2: #bcc2c6; --metal-3: #a9b0b5; }
+  .metal[data-metal="gold"] { --metal-0: #ffeaa6; --metal-1: #efc04a; --metal-2: #e6b338; --metal-3: #d39d22; }
+  @media (prefers-reduced-motion: no-preference) {
+    .package:hover .metal::before {
+      transform: translateX(400%) skewX(-28deg);
+      transition: transform 0.9s var(--ease-out-soft);
+    }
+  }
   /* The light part ends in a curve, the dark page shows behind it. */
   .reels-edge {
     clip-path: ellipse(125% 100% at 50% 0%);
@@ -598,7 +653,7 @@
     display: flex;
     justify-content: center;
     gap: 0.14em;
-    font-size: clamp(3.4rem, 17vw, 23rem);
+    font-size: clamp(3.4rem, 16.5vw, 23rem);
     font-variant-numeric: tabular-nums;
   }
   .clock-unit {
@@ -799,7 +854,7 @@
   --cover: var(--accent);
 }
 
-/* Hero text rises in once; the comparison opens up while it is reached. */
+/* Hero text rises in once. */
 @media (prefers-reduced-motion: no-preference) {
   .rise {
     animation: rise 0.9s var(--ease-out-soft) both;
@@ -817,12 +872,6 @@
       animation: leave linear both;
       animation-timeline: --hero;
       animation-range: contain 0% contain 9%;
-    }
-    /* The comparison opens up to the full window. */
-    .opens {
-      animation: open linear both;
-      animation-timeline: view();
-      animation-range: entry 10% entry 100%;
     }
   }
 }

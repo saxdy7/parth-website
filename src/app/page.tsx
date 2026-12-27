@@ -1,5 +1,4 @@
 import { About } from "@/components/About";
-import { Compare } from "@/components/Compare";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
@@ -18,7 +17,6 @@ import { site, type SectionId } from "@/content";
 const sections: Record<SectionId, React.ComponentType> = {
   hero: Hero,
   work: Work,
-  compare: Compare,
   services: Services,
   process: Process,
   about: About,

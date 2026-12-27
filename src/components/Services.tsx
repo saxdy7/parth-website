@@ -16,10 +16,10 @@ export function Services() {
   const { scrollYProgress } = useScroll({ target: list, offset: ["start 80px", "end end"] });
   return (
     <section id="services" data-section="services" className="relative bg-bg pb-24 md:pb-32">
-      <div className="wrap pb-14 pt-28 md:pb-20 md:pt-40">
+      <div className="wrap pb-10 pt-14 md:pb-20 md:pt-40">
         <Cover as="h2" className="display text-[clamp(3rem,10vw,12rem)] text-balance">{title}</Cover>
       </div>
-      <ol ref={list} className="grid gap-[12vh] px-[clamp(0.75rem,1.4vw,1.5rem)]">
+      <ol ref={list} className="grid gap-[45vh] md:gap-[12vh] px-[clamp(0.75rem,1.4vw,1.5rem)]">
         {items.map((item, index) => <Service key={item.name} item={item} index={index} count={items.length} progress={scrollYProgress} />)}
       </ol>
     </section>
@@ -34,12 +34,12 @@ function Service({ item, index, count, progress }: { item: Site["services"]["ite
   const scale = useTransform(progress, (value) => 1 - covered(value) * 0.028);
   const drift = useTransform(progress, (value) => (still ? "0%" : `${Math.min(1, Math.max(-1, value * (count - 1) - index)) * -7}%`));
   return (
-    <li className="sticky" style={{ top: `calc(5rem + ${index * 0.7}rem)` }}>
-      <motion.article style={{ scale }} className={`grid h-[calc(100dvh-5rem-4.5rem)] min-h-[33rem] origin-top overflow-hidden rounded-card max-md:grid-rows-[46%_1fr] md:grid-cols-[1fr_minmax(0,38%)] ${tones[index % tones.length]}`}>
+    <li className="sticky [--edge:1.25rem] md:[--edge:5rem]" style={{ top: `calc(var(--edge) + ${index * 0.7}rem)` }}>
+      <motion.article style={{ scale }} className={`grid h-[calc(100dvh-6rem)] md:h-[calc(100dvh-9.5rem)] min-h-[33rem] origin-top overflow-hidden rounded-card max-md:grid-rows-[1fr_auto] md:grid-cols-[1fr_minmax(0,38%)] ${tones[index % tones.length]}`}>
         <div className="relative overflow-hidden md:order-2">
           <motion.div style={{ y: drift }} className="absolute inset-x-0 -inset-y-[8%]"><Loop project={film} sizes="(max-width: 768px) 96vw, 38vw" /></motion.div>
         </div>
-        <div className="flex flex-col justify-between gap-6 p-5 md:p-10">
+        <div className="flex flex-col justify-between gap-4 p-5 md:gap-6 md:p-10">
           <h3 className="display text-[clamp(2.4rem,7.2vw,8.5rem)] text-balance">{item.name}</h3>
           <div className="grid gap-5 md:grid-cols-2 md:items-end md:gap-10">
             <p className="max-w-[34ch] text-[1.0625rem] leading-snug md:text-xl md:leading-snug">{item.text}</p>

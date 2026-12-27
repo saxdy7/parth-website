@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { projects, site } from "@/content";
+import { links as contacts, projects, site } from "@/content";
+import { Logo } from "./Logo";
 import { Roll } from "./Roll";
 
 const links = site.menu;
@@ -15,6 +16,20 @@ export function Nav() {
   /** true while the bar is over a light part of the page */
   const [light, setLight] = useState<false | "paper" | "accent">(false);
   const [leaving, setLeaving] = useState(false);
+  /** Phones only (globals.css): the bar leaves while you scroll down and comes back as soon as you scroll up. */
+  const [away, setAway] = useState(false);
+  const [past, setPast] = useState(false);
+  const turn = useRef(0);
+  const { scrollY } = useScroll();
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const top = y < window.innerHeight * 0.5;
+    setPast(!top);
+    if (top) setAway(false);
+    else if (y > turn.current + 12) setAway(true);
+    else if (y < turn.current - 12) setAway(false);
+    else return;
+    turn.current = y;
+  });
   const button = useRef<HTMLButtonElement>(null);
   const onHome = usePathname() === "/";
 
@@ -61,12 +76,10 @@ export function Nav() {
 
   return (
     <>
-      <header className="bar fixed inset-x-0 top-0 z-40" data-over={open ? "menu" : light ? "light" : "dark"} data-accent={light === "accent" || undefined} data-small={light !== "paper" || undefined} data-leaving={leaving || undefined}>
+      <header className="bar fixed inset-x-0 top-0 z-40" data-over={open ? "menu" : light ? "light" : "dark"} data-accent={light === "accent" || undefined} data-small={light !== "paper" || undefined} data-leaving={leaving || undefined} data-away={(away && !open) || undefined} data-past={past || undefined}>
         <div className="flex h-18 items-center justify-between gap-6 px-[clamp(1.25rem,2.4vw,2.5rem)]">
-          <a href={onHome ? "#hero" : "/"} onClick={() => open && close(false)} className="bar-name text-[1.0625rem] font-bold leading-[0.95] tracking-[-0.03em]">
-            {site.name.split(" ").map((word, index) => (
-              <span key={index} className={`block ${index ? "[font-stretch:125%]" : "font-medium [font-stretch:75%]"}`}>{word}</span>
-            ))}
+          <a href={onHome ? "#hero" : "/"} onClick={() => open && close(false)} className="bar-name">
+            <Logo className="h-10" />
           </a>
           <div className="flex items-center gap-2">
             <a href={onHome ? "#contact" : "/#contact"} onClick={() => open && close(false)} className="rolls button button-solid bar-button px-4 text-[0.9375rem] sm:px-5">
@@ -143,7 +156,7 @@ function Menu({ open, onLeave }: { open: boolean; onLeave: () => void }) {
           ))}
         </ul>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[0.9375rem] md:justify-center">
-          {[{ label: "Email", href: `mailto:${site.contact.email}` }, ...site.contact.socials].map((item, index) => (
+          {contacts.map((item, index) => (
             <a
               key={item.href}
               href={item.href}

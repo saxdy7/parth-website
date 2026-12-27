@@ -24,7 +24,7 @@ type Options = {
 //
 // The portrait fills the window. Scrolling through [the hero section] then
 //   1. steps back, so the portrait turns out to be a picture hanging in front of two rows of words
-//   2. finishes the picture: grade, colour, headphones
+//   2. finishes the picture: grade and colour
 //   3. swaps it for the opening film and flies into it until it fills the window again
 //
 // Nothing here gives off light: flat colours, sharp pictures.
