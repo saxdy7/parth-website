@@ -6,7 +6,7 @@ import type { Site } from "./types";
 export const site: Site = {
   name: "Still Human",
   role: "Social media and creative content agency",
-  url: "https://parth-video-portfolio.vercel.app",
+  url: "https://stillhuman-agency.vercel.app",
   description:
     "Still Human is a social media and creative content agency in Gurgaon. Video editing, AI videos, content planning and social media management.",
   ogImage: "/media/og.jpg",

@@ -91,7 +91,7 @@ To receive messages directly, create a key at [resend.com](https://resend.com), 
 
 ## Put it online
 
-The site runs at https://parth-video-portfolio.vercel.app. Every push to `main` goes live there.
+The site runs at https://stillhuman-agency.vercel.app. Every push to `main` goes live there.
 
 For another address, import the repository at [vercel.com/new](https://vercel.com/new). No settings are needed apart from the contact form values above. Any host that runs Next.js works too.
 
