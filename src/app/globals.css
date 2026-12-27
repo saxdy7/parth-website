@@ -873,6 +873,12 @@
       animation-timeline: --hero;
       animation-range: contain 0% contain 9%;
     }
+    /* The comparison opens up to the full window. */
+    .opens {
+      animation: open linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 100%;
+    }
   }
 }
 /* First half: the block grows from the left. Second half: it leaves to the right. */

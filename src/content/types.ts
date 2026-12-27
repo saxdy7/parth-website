@@ -8,6 +8,7 @@ export type SectionId =
   | "hero"
   | "about"
   | "sides"
+  | "compare"
   | "work"
   | "services"
   | "process"
@@ -84,6 +85,13 @@ export type Site = {
   /** The raw and the finished portrait face each other. Each side leads somewhere. */
   sides: { raw: Side; finished: Side; /** Drawn over the finished side. */ word: string };
   tools: { title: string; intro: string; /** Drawn behind the heading. */ word: string; /** Without a logo the name is written out. */ items: { name: string; logo?: string }[] };
+  /** One picture before and after the edit. */
+  compare: {
+    title: string;
+    intro: string;
+    before: { src: string; alt: string; label: string };
+    after: { src: string; alt: string; label: string };
+  };
   /** All vertical projects as a hand of cards. */
   reels: { title: string; intro: string };
   packages: {
@@ -161,7 +169,7 @@ export type Project = {
   /** Used in the share link (/work/slug) and as the media file name. */
   slug: string;
   title: string;
-  /** Kind of work. Shown under the title and counted on /work. */
+  /** Kind of work. Shown under the title. */
   category: string;
   client: string;
   /** Leave it out until it is confirmed. */
@@ -171,6 +179,8 @@ export type Project = {
   aspect: number;
   /** Length shown on the card, for example "0:14". */
   duration: string;
+  /** false keeps the film off the home page. It still shows on /work. */
+  onHome?: boolean;
   /** Leave these out to use /media/projects/<slug>.mp4, <slug>-loop.mp4 and <slug>.webp. */
   video?: string;
   loop?: string;

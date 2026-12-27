@@ -3,12 +3,12 @@
 import Image from "next/image";
 import { motion, type MotionValue, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef } from "react";
-import { projects, site, type ProjectWithMedia } from "@/content";
+import { homeProjects, site, type ProjectWithMedia } from "@/content";
 import { Cover } from "./Cover";
 import { usePlayer } from "./Player";
 import { useStill } from "./use-still";
 
-const reels = projects.filter((project) => project.aspect < 0.9).slice(0, 7);
+const reels = homeProjects.filter((project) => project.aspect < 0.9).slice(0, 7);
 
 /** Vertical films, stacked like cards. Scrolling spreads the hand. */
 export function Reels() {

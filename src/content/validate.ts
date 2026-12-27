@@ -40,6 +40,8 @@ export function validateContent() {
   if (scene.featured < 1) problems.push("scene.ts, featured: use at least 1");
 
   file(site.ogImage, "site.ts, ogImage");
+  file(site.compare.before.src, "site.ts, compare.before");
+  file(site.compare.after.src, "site.ts, compare.after");
   file(site.logo.src, "site.ts, logo");
   site.menu.forEach((item) => film(item.film, `site.ts, menu "${item.label}"`));
   file(site.hero.portrait.src, "site.ts, hero.portrait");

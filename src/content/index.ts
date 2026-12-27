@@ -14,8 +14,12 @@ export const projects: ProjectWithMedia[] = list.map((project) => ({
   video: `/media/projects/${project.slug}.mp4`,
   loop: `/media/projects/${project.slug}-loop.mp4`,
   poster: `/media/projects/${project.slug}.webp`,
+  onHome: true,
   ...project,
 }));
+
+/** The films that may show on the home page. */
+export const homeProjects = projects.filter((project) => project.onHome);
 
 /** Client and, once it is known, the year. */
 export const credit = ({ client, year }: Project) => (year ? `${client}, ${year}` : client);

@@ -2,14 +2,14 @@
 
 import { motion, type MotionValue, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
-import { projects, scene, site, type ProjectWithMedia } from "@/content";
+import { homeProjects, scene, site, type ProjectWithMedia } from "@/content";
 import { Card } from "./Card";
 import { Cover } from "./Cover";
 import { Showcase } from "./Showcase";
 import { useStill } from "./use-still";
 
 /** The rest of the films is on /work. */
-const more = projects.slice(scene.featured, scene.featured + 6);
+const more = homeProjects.slice(scene.featured, scene.featured + 6);
 
 /** The first films fill the window, the others pass in two columns. */
 export function Work() {

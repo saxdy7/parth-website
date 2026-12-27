@@ -3,13 +3,13 @@
 import { Check } from "@phosphor-icons/react";
 import Image from "next/image";
 import { motion } from "motion/react";
-import { projects, site, type Site } from "@/content";
+import { homeProjects, site, type Site } from "@/content";
 import { Cover } from "./Cover";
 import { useStill } from "./use-still";
 
 type Package = Site["packages"]["items"][number];
 
-const reels = projects.filter((project) => project.aspect < 0.9);
+const reels = homeProjects.filter((project) => project.aspect < 0.9);
 /** The cards stand like a podium: the larger the package, the taller its metal. */
 const heights = { bronze: "lg:h-[17rem]", silver: "lg:h-[20.5rem]", gold: "lg:h-[24rem]" };
 

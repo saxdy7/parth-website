@@ -12,7 +12,7 @@ export const site: Site = {
   ogImage: "/media/og.jpg",
   logo: { src: "/media/logo.webp", aspect: 725 / 317 },
 
-  sections: ["hero", "about", "sides", "work", "services", "process", "packages", "tools", "reels", "contact"],
+  sections: ["hero", "about", "sides", "compare", "work", "services", "process", "packages", "tools", "reels", "contact"],
   contactLabel: "Book a meeting",
 
   menu: [
@@ -39,7 +39,7 @@ export const site: Site = {
     },
     rows: ["Raw footage in", "Finished films out"],
     // Made by still-human/tools/opening_wall.py: five of the vertical edits side by side.
-    film: { video: "/media/opening-films.mp4", poster: "/media/opening-films.webp", aspect: 1920 / 886 },
+    film: { video: "/media/opening-wall.mp4", poster: "/media/opening-wall.webp", aspect: 1920 / 886 },
     // Until there is a showreel, the button plays the strongest film.
     showreel: {
       title: "Sorry Sugar",
@@ -48,6 +48,13 @@ export const site: Site = {
       label: "Watch our film",
     },
     workLabel: "See the work",
+  },
+
+  compare: {
+    title: "Same shot, before and *after*",
+    intro: "Drag across the frame. The grade, the grain, the birds and the words were all added in the edit.",
+    before: { src: "/media/compare/birds-before.jpg", alt: "Unedited photo of a person walking up a grassy hill under a large cloud", label: "Raw" },
+    after: { src: "/media/compare/birds-after.jpg", alt: "The same photo with a teal grade, film grain, birds flying off the person and a handwritten quote", label: "Edited" },
   },
 
   work: {

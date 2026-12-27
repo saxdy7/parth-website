@@ -1,4 +1,4 @@
-import { categories, projects, site } from "@/content";
+import { categories, site } from "@/content";
 import waveform from "@/content/waveform.json";
 import { Cover } from "../Cover";
 import { Script } from "../Script";
@@ -22,7 +22,7 @@ export function FilmsPage() {
         </h1>
         <div className="mt-10 md:ml-[50%] md:mt-[4vw]">
           <dl className="flex gap-10 md:gap-16">
-            {[[String(projects.length), "films"], [String(categories.length), "kinds of work"], [started, "started"]].map(([value, label]) => (
+            {[[String(categories.length), "kinds of work"], [started, "started"]].map(([value, label]) => (
               <div key={label} className="flex flex-col-reverse">
                 <dt className="text-[0.9375rem] text-muted">{label}</dt>
                 <dd className="display text-[clamp(1.75rem,2.6vw,2.75rem)]">{value}</dd>
@@ -38,20 +38,6 @@ export function FilmsPage() {
       <section className="relative flex min-h-dvh flex-col items-center justify-center gap-6 px-5 py-24 text-center">
         <Cover as="h2" className={`${big} max-w-[11ch] text-balance`}>{statement}</Cover>
         <div data-object="land" aria-hidden="true" className="size-[clamp(12rem,24vw,22rem)]" />
-      </section>
-
-      <section className="relative pt-24 md:pt-10">
-        <div className="wrap">
-          <p className="display text-[clamp(13rem,46vw,56rem)] !leading-[0.74]" aria-hidden="true">{projects.length}</p>
-          <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-10 md:-mt-[13vw] md:ml-[58%] md:gap-y-12">
-            {categories.map((name) => (
-              <div key={name} className="flex flex-col-reverse justify-end gap-1">
-                <dt className="text-lg leading-tight">{name}</dt>
-                <dd className="display text-[clamp(3.25rem,6.4vw,7.5rem)]">{String(projects.filter((project) => project.category === name).length).padStart(2, "0")}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
       </section>
 
       <section id="list" className="relative pt-32 md:pt-44">

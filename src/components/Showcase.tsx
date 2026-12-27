@@ -3,13 +3,13 @@
 import { Play } from "@phosphor-icons/react";
 import { motion, type MotionValue, useInView, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { type MouseEvent, useRef, useState } from "react";
-import { credit, projects, scene, site, type ProjectWithMedia } from "@/content";
+import { credit, homeProjects, scene, site, type ProjectWithMedia } from "@/content";
 import { between } from "@/scene/cue";
 import { Loop } from "./Loop";
 import { usePlayer } from "./Player";
 import { useStill } from "./use-still";
 
-const featured = projects.slice(0, scene.featured);
+const featured = homeProjects.slice(0, scene.featured);
 /** Scroll distance per film in window heights: --step, 1.25 on phones and 1.7 above. The first part of it the film stands still. */
 const hold = 0.32;
 const rest = 0.25;
